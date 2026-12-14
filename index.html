@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tide Pool Tussle</title>
+<meta name="tpt-build" content="full-progression-character-systems-2026-12-14">
+<style>
+:root{--navy:#07384a;--deep:#052b3b;--aqua:#48c7c5;--foam:#e8fbf5;--gold:#ffd166;--coral:#ff6b78;--panel:#0b5265;--muted:#a8d8d5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 15%,#1b8191,#07384a 65%);color:#f4fffc;font:15px Trebuchet MS,Arial,sans-serif;min-height:100vh}
+button,select{font:inherit}button{border:0;border-radius:12px;padding:10px 15px;background:var(--gold);color:#183b43;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #bd8d36}button:disabled{opacity:.45;cursor:not-allowed}button.secondary{background:#d9f4ed;box-shadow:0 3px 0 #83bcb5}button.dark{background:#145b6d;color:white;box-shadow:0 3px 0 #073545}button.small{padding:6px 10px;font-size:12px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 20px;background:#042d3cdd;border-bottom:2px solid #54c9c2;position:sticky;top:0;z-index:5}
+.brand{font-size:22px;font-weight:1000;letter-spacing:.4px}.brand span{color:var(--gold)}.wallet{display:flex;gap:8px;flex-wrap:wrap}.currency{background:#0c5364;padding:8px 11px;border-radius:10px;font-weight:bold;border:1px solid #388d94}
+main{max-width:1250px;margin:auto;padding:18px}.screen{display:none}.screen.active{display:block}
+.lobby{display:grid;grid-template-columns:220px minmax(260px,1fr) 250px;gap:14px;min-height:590px}
+.panel{background:linear-gradient(160deg,#116477,#084456);border:2px solid #49aeb1;border-radius:18px;padding:14px;box-shadow:0 10px 25px #00202b55}
+.panel h2,.panel h3{margin:0 0 12px}.roster{display:flex;flex-direction:column;gap:7px}.roster button{display:flex;justify-content:space-between;align-items:center;text-align:left;background:#0b5366;color:white;box-shadow:none;border:2px solid transparent}.roster button.selected{border-color:var(--gold);background:#16778a}.rarity{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--gold)}
+.hero{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 70%,#2b9e9c,#0a5266 68%);min-height:440px}
+.hero:before{content:"";position:absolute;width:360px;height:180px;border-radius:50%;background:#b6f1d533;bottom:45px;filter:blur(10px)}
+.fighter{position:relative;width:180px;height:180px;border-radius:48% 52% 45% 55%;display:grid;place-items:center;font-size:105px;filter:drop-shadow(0 15px 7px #002c3b88);animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-9px) rotate(2deg)}}
+.hero h1{margin:8px 0 2px;font-size:30px}.hero p{margin:4px;color:#d2f2ec}.hero-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px;z-index:1}
+.slots{display:flex;flex-direction:column;gap:9px}.slot{background:#073b4c;border:1px dashed #67c7c4;border-radius:12px;padding:12px;min-height:65px}.slot strong{display:block}.slot span{font-size:12px;color:var(--muted)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.tabs button{background:#0b5265;color:#eafffa;box-shadow:none;border:1px solid #3b9299}.tabs button.active{background:var(--gold);color:#183b43}
+.card{background:#0b4a5b;border:1px solid #3c939a;border-radius:14px;padding:13px;margin:8px 0}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #ffffff20}.muted{color:var(--muted)}.tiny{font-size:12px}.bar{height:9px;background:#073443;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
+.passgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.tier{background:#0b4a5b;border:1px solid #4a9da1;border-radius:12px;padding:10px;min-height:100px}.tier.claimed{opacity:.55;border-color:#7de2a0}.tier b{color:var(--gold)}.tier button{margin-top:7px;padding:6px 8px;font-size:11px}
+#gameWrap{position:relative;max-width:900px;margin:auto}.gameHud{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}.gameHud span{background:#073b4c;padding:8px 12px;border-radius:9px;font-weight:bold}
+canvas#game{display:block;width:100%;aspect-ratio:1/1;max-height:72vh;background:#16899a;border:4px solid #9be7d6;border-radius:18px;touch-action:none}
+.overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#042d3cdd;border-radius:18px;padding:16px;text-align:center;z-index:3}.overlay.show{display:flex}.overlayBox{max-width:700px;width:100%}.battlecards{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.battlecard{background:linear-gradient(145deg,#12687a,#07394b);border:2px solid #65c7c4;border-radius:12px;padding:9px 4px}.battlecard .emoji{font-size:30px}.battlecard small{display:block;color:#c5e9e3}.count{font-size:60px;color:var(--gold);font-weight:1000;margin:8px}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#062f40;color:white;border:1px solid #6bd1c7;padding:10px 16px;border-radius:12px;display:none;z-index:10}
+#heroEmoji .brawlerArt{width:170px;height:170px;position:relative;z-index:1;filter:drop-shadow(0 14px 8px #002c3b77)}.characterPortrait{object-fit:cover;border-radius:18%;border:2px solid #b8f5ed;background:#052b3b}.fighter .characterPortrait{border-radius:22px}#miniHero .characterPortrait{width:92px;height:92px}#upEmoji .characterPortrait{width:150px;height:150px;border-radius:18px}.selectCard .characterPortrait{width:132px;height:132px;border-radius:16px}.battlecard .emoji{height:46px;display:flex;align-items:center;justify-content:center}.battlecard .emoji .brawlerArt{width:42px;height:42px;border-radius:50%;object-fit:cover;margin:0 auto 2px;border:2px solid #b8f5ed}
+#upEmoji .brawlerArt{width:150px;height:150px}.selectCard .brawlerArt{width:132px;height:132px}
+.brawlerArt{width:118px;height:118px;display:block;margin:0 auto 6px;filter:drop-shadow(0 7px 4px #002c3b66)}.characterPortrait{object-fit:cover}
+.selectCard{background:linear-gradient(150deg,#126b7d,#073b4c);border:2px solid #3e9ba0;border-radius:16px;padding:14px;text-align:center}
+.selectCard.chosen{border-color:var(--gold);box-shadow:0 0 0 2px #ffd16655}
+.selectCard h3{margin:4px 0}.selectCard p{margin:4px 0 10px}
+.quest{background:#073b4c;border:1px solid #438f96;border-radius:12px;padding:11px;margin:8px 0}
+.quest.done{border-color:#8ae5a7}.questHead{display:flex;justify-content:space-between;gap:8px}.quest .bar{margin:8px 0}
+@media(max-width:850px){.lobby{grid-template-columns:180px 1fr}.slotsPanel{grid-column:1/-1}.slots{display:grid;grid-template-columns:repeat(3,1fr)}.passgrid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:580px){header{padding:9px;align-items:flex-start;flex-direction:column}.brand{font-size:19px}main{padding:9px}.lobby{grid-template-columns:1fr}.roster{display:grid;grid-template-columns:repeat(2,1fr)}.hero{min-height:330px}.slotsPanel{grid-column:auto}.slots{grid-template-columns:1fr}.battlecards{grid-template-columns:repeat(2,1fr)}.passgrid{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
+
+/* Character-only WebGL presentation */
+.heroModelFrame{width:min(320px,88%);height:260px;margin:0 auto 2px;display:flex;align-items:center;justify-content:center;border-radius:0;background:transparent;filter:drop-shadow(0 14px 10px #002c3b55);animation:none}
+#hero3d{width:100%;height:100%;display:block;background:transparent}
+#miniHero{display:flex;align-items:center;justify-content:center;min-height:100px}
+#miniHeroImage{width:104px;height:104px;object-fit:contain;border:0;background:transparent;filter:drop-shadow(0 6px 5px #001c2b88)}
+.upgradePortrait{display:block;width:210px;height:205px;object-fit:contain;margin:0 auto 8px;border:0;background:transparent;filter:drop-shadow(0 8px 7px #001c2b88)}
+.brawlerArt{width:100%;height:152px;object-fit:contain;display:block;margin:0 auto 6px;border:0;border-radius:0;background:transparent;filter:drop-shadow(0 7px 5px #001c2b66)}
+.selectCard .brawlerArt{width:100%;height:160px;object-fit:contain}
+.battlecard .emoji .brawlerArt{width:52px;height:52px;object-fit:contain;border:0;border-radius:0;background:transparent;filter:drop-shadow(0 3px 2px #001c2b88)}
+#modelRenderBuffer{position:fixed;left:-10000px;top:-10000px;width:256px;height:256px;visibility:hidden;pointer-events:none}
+.arenaCanvasWrap{position:relative;width:100%;aspect-ratio:1/1;max-height:72vh}
+.arenaCanvasWrap canvas#game{position:absolute;inset:0;width:100%;height:100%;max-height:none}
+#battle3d{position:absolute;inset:0;z-index:2;display:block;width:100%;height:100%;pointer-events:none;background:transparent}
+.brawlerFallback{display:grid;place-items:center;height:150px;font-size:82px;filter:drop-shadow(0 8px 5px #001c2b66)}
+@media(max-width:580px){.heroModelFrame{height:225px}.selectCard .brawlerArt{height:130px}}
+
+.hubNav{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 14px}.hubNav button{flex:1 1 145px;min-width:130px}
+.fieldLabel{display:block;font-size:12px;color:#c6ece5;font-weight:bold;margin:10px 0 5px}
+input,select{width:100%;padding:10px 11px;border:1px solid #60b8b8;border-radius:10px;background:#063b4d;color:#f3fffc;margin:3px 0 8px}input::placeholder{color:#91bfba}
+.inputRow{display:flex;gap:7px;align-items:center}.inputRow input{flex:1;min-width:0}.inputRow button{white-space:nowrap}
+.featureCard{background:linear-gradient(150deg,#126b7d,#073b4c);border:1px solid #4a9da1;border-radius:14px;padding:13px;margin:7px 0}
+.featureCard h3{margin:5px 0}.featureCard p{margin:5px 0}.mysteryGlyph{height:145px;display:grid;place-items:center;font-size:74px;color:#bfeee5;background:radial-gradient(circle,#1a7884,#073647);border-radius:14px;margin-bottom:8px}
+.choiceRow{display:flex;gap:8px;flex-wrap:wrap}.choiceBtn{flex:1 1 180px;background:#0a5265;border:1px solid #60bdb7;border-radius:12px;padding:10px}.choiceBtn.selected{border:2px solid var(--gold);background:#166b78}.choiceBtn button{margin-top:8px}
+.battleCardPreview{display:flex;gap:12px;align-items:center;padding:14px;border:3px solid #8bded5;border-radius:16px;background:linear-gradient(130deg,#12697b,#06384c);min-height:100px}
+.battleCardPreview.frame-pearl{border-color:#f3e8ff}.battleCardPreview.frame-coral{border-color:#ff8b91}.battleCardPreview.frame-abyss{border-color:#7e77d9}
+.battleCardPreview.bg-deep{background:linear-gradient(130deg,#16183c,#042e42)}.battleCardPreview.bg-sunset{background:linear-gradient(130deg,#9a526b,#164e66)}.battleCardPreview.bg-arcade{background:linear-gradient(130deg,#113b74,#175f68)}
+.battleCardPortrait{width:68px;height:68px;border-radius:14px;background:#083747;display:grid;place-items:center;font-size:34px;overflow:hidden}.battleCardPortrait img{width:100%;height:100%;object-fit:contain}
+.progressText{font-size:12px;color:#c3e8e2}.lockedCard{opacity:.92}.relicPill{display:inline-block;background:#093c4d;border:1px solid #4a9da1;border-radius:20px;padding:5px 8px;margin:3px;font-size:11px}
+@media(max-width:580px){.hubNav button{flex:1 1 42%}.inputRow{align-items:stretch}.battleCardPreview{align-items:flex-start}}
+
+
+.prestigeTitleCard{margin:12px 0;padding:14px;border:1px solid #6ccbc477;border-radius:14px;background:linear-gradient(135deg,#0b5368,#172e56)}.prestigeTitleCard h3{margin:5px 0;color:#f8df91;font-size:1.25rem;letter-spacing:.03em}
+</style>
+</head>
+<body>
+<header><div class="brand">🌊 TIDE POOL <span>TUSSLE</span></div><div class="wallet"><div class="currency">🦪 Pearls: <b id="pearls">0</b></div><div class="currency">💪 Strength: <b id="strength">0</b></div><div class="currency">💎 Crystals: <b id="crystals">0</b></div><div class="currency">🐚 Seashells: <b id="seashells">0</b></div><div class="currency">🦪 Clams: <b id="totalClams">0</b></div></div></header>
+<main>
+<section id="lobby" class="screen active">
+<div class="hubNav"><button class="dark small" data-hub="characterRoad">CHARACTER ROAD</button><button class="dark small" data-hub="clamRoad">CLAM ROAD</button><button class="dark small" data-hub="skins">SKIN COLLECTION</button><button class="dark small" data-hub="achievements">ACHIEVEMENTS</button><button class="dark small" data-hub="profile">PROFILE / BATTLE CARD</button><button class="dark small" data-hub="social">FRIENDS & TRIBES</button></div>
+<div class="lobby">
+<aside class="panel"><h3>YOUR BRAWLER</h3><div class="card" style="text-align:center"><div id="miniHero"><img id="miniHeroImg" class="characterPortrait" alt="Selected brawler 3D model"></div><b id="miniHeroName">Riff</b><p class="tiny muted" id="miniHeroLevel">Power 1</p><button class="secondary" id="chooseBrawler">CHOOSE BRAWLER</button></div><button class="dark small" id="openUpgrade">Upgrade brawler</button><div class="card"><b>QUEST BOARD</b><p class="tiny muted">Matches earn Clams, Seashells, Pearls and Strength Tokens. Complete quests to earn Tide Pass XP and advance the Tide Pass.</p><div id="questLobby"></div><button class="dark small" id="questsBtn">VIEW QUESTS</button></div></aside>
+<div class="panel hero"><div class="fighter heroModelFrame" id="heroEmoji"><canvas id="hero3d" aria-label="Animated 3D brawler preview"></canvas></div><div class="rarity" id="heroRarity">STARTER · COMMON</div><h1 id="heroName">Riff</h1><p id="heroClass">Controller</p><p id="heroDesc">A curious manta ray who rides reef currents.</p><div class="grid2" style="width:min(420px,95%);text-align:left"><div class="stat"><span>Health</span><b id="heroHp">3200</b></div><div class="stat"><span>Speed</span><b id="heroSpeed">Normal</b></div><div class="stat"><span>Range</span><b id="heroRange">Medium</b></div><div class="stat"><span>Power</span><b id="heroPower">1</b></div></div><div class="hero-actions"><button id="play">PLAY SHOWDOWN</button><button class="secondary" id="upgradeFromHero">UPGRADE</button><button class="dark" id="passBtn">TIDE PASS</button></div></div>
+<aside class="panel slotsPanel"><h3>PARTY · <span id="partyCount">1</span>/3</h3><div class="slots" id="slots"></div><div class="card"><b>SHOWDOWN</b><p class="tiny muted">10 fighters enter. Bots fill open match slots for now.</p><div class="stat"><span>Players</span><b>10</b></div><div class="stat"><span>Human party</span><b>Up to 3</b></div><div class="stat"><span>Spawn points</span><b>10 fixed</b></div></div><button class="dark" id="collectionBtn">BRAWLER COLLECTION</button></aside>
+</div>
+</section>
+<section id="select" class="screen"><div class="tabs"><button class="dark" data-go="lobby">← Lobby</button><button class="active">Brawler selection</button></div><div class="panel"><h2>CHOOSE YOUR BRAWLER</h2><p class="muted">Pick a fighter for your next Showdown match.</p><div id="selectGrid" class="grid2"></div></div></section>
+<section id="quests" class="screen"><div class="tabs"><button class="dark" data-go="lobby">← Lobby</button><button class="active">Quest board</button></div><div class="panel"><h2>QUEST BOARD</h2><p class="muted">Quests earn Tide Pass XP. Matches also grant progression currencies and brawler Clams.</p><div id="questList" class="grid2"></div><div class="card"><b>Tide Pass XP</b><p id="questXPText" class="muted"></p><div class="bar"><i id="questXPBar" style="width:0%"></i></div></div></div></section>
+<section id="upgrade" class="screen"><div class="tabs"><button class="dark" data-go="lobby">← Lobby</button><button class="active">Brawler upgrades</button></div><div class="panel"><h2 id="upTitle">Upgrade Riff</h2><p class="muted">Every brawler starts at Power Level 1. Maximum level is 11. Each upgrade costs both currencies.</p><div class="grid2"><div class="card"><img id="upImage" class="characterPortrait upgradePortrait" alt="Brawler 3D model"><h3 id="upLevel">Power Level 1</h3><div class="bar"><i id="upBar" style="width:0%"></i></div><p id="upStats"></p></div><div class="card"><h3>Next upgrade</h3><p id="upCost">Pearls: 40 · Strength Tokens: 20</p><button id="upgradeBtn">UPGRADE POWER</button><p class="tiny muted">Upgrade costs rise with each level.</p><hr><h3>Reef Relics</h3><p class="tiny muted">Eight shared Reef Relics can be unlocked and equipped two at a time for each brawler.</p><div id="gearList"></div></div></div><div class="card"><h3>Brawler Abilities</h3><p class="tiny muted">Choose one of this brawler's two Tide Tricks and one of their two Pearl Powers.</p><div id="abilityChoices" class="grid2"></div></div><div class="card"><h3>Individual Brawler Prestige</h3><div id="prestigePanel"></div></div></div></section>
+<section id="collection" class="screen"><div class="tabs"><button class="dark" data-go="lobby">← Lobby</button></div><div class="panel"><h2>Brawler collection</h2><p class="muted">Your discovered brawlers, abilities, lore, and Prestige levels.</p><div id="collectionList" class="grid2"></div></div></section>
+<section id="pass" class="screen"><div class="tabs"><button class="dark" data-go="lobby">← Lobby</button><button class="active">Tide Pass · 30 tiers</button></div><div class="panel"><h2>THE TIDE PASS</h2><p class="muted">Earn Tide Pass XP by completing quests. Matches also grant progression currencies. Paid tracks use Crystals, not real-world money.</p><div class="card"><b>QUEST PROGRESS</b><div id="passQuestSummary" class="tiny muted"></div><button class="dark small" id="passQuestsBtn">OPEN QUEST BOARD</button></div><div class="grid2"><div class="card"><h3>Free track</h3><p>Available to everyone.</p><b>30 tiers</b></div><div class="card"><h3>Paid tracks</h3><p>Base Pass: <b>250 💎</b></p><p>Premium Pass: <b>500 💎</b> · includes exclusive titles for battle cards.</p><button id="buyBase">BUY BASE · 250</button> <button id="buyPremium">BUY PREMIUM · 500</button><p id="passStatus" class="tiny muted">No paid pass owned.</p></div></div><div class="stat"><span>Pass progress</span><b id="passProgress">Tier 1 / 30</b></div><div class="bar"><i id="passBar" style="width:0%"></i></div><h3 style="margin-top:18px">Rewards</h3><div id="passTiers" class="passgrid"></div></div></section>
+<section id="characterRoad" class="screen"><div class="tabs"><button class="dark" data-go="lobby">← Lobby</button><button class="active">Character Road</button></div><div class="panel"><h2>THE CHARACTER ROAD</h2><p class="muted">Spend Seashells to uncover biographies. Every brawler stays a mystery until their full story is revealed.</p><div class="stat"><span>🐚 Seashells available</span><b id="roadShells">0</b></div><div id="characterRoadList" class="grid2"></div></div></section>
+<section id="clamRoad" class="screen"><div class="tabs"><button class="dark" data-go="lobby">← Lobby</button><button class="active">Clam Road</button></div><div class="panel"><h2>THE CLAM ROAD</h2><p class="muted">Lifetime Clams earned across every brawler unlock milestone rewards here.</p><div class="stat"><span>Total Clams</span><b id="clamRoadTotal">0</b></div><div class="bar"><i id="clamRoadBar" style="width:0%"></i></div><div id="clamRoadList" class="grid2"></div></div></section>
+<section id="skins" class="screen"><div class="tabs"><button class="dark" data-go="lobby">← Lobby</button><button class="active">Skin Collection</button></div><div class="panel"><h2>SKIN COLLECTION</h2><p class="muted">Preview each look, unlock skins with in-game currency, and equip one for each brawler. Seasonal skins will come with events later.</p><div id="skinCollectionList" class="grid2"></div></div></section>
+<section id="achievements" class="screen"><div class="tabs"><button class="dark" data-go="lobby">← Lobby</button><button class="active">Achievement Book</button></div><div class="panel"><h2>THE ACHIEVEMENT BOOK</h2><p class="muted">Track your victories, collection milestones, Clams, and Prestige accomplishments.</p><div id="achievementList" class="grid2"></div></div></section>
+<section id="profile" class="screen"><div class="tabs"><button class="dark" data-go="lobby">← Lobby</button><button class="active">Player profile</button></div><div class="panel"><h2>PLAYER PROFILE</h2><div class="grid2"><div class="card"><h3>Battle Card Preview</h3><div id="battleCardPreview" class="battleCardPreview"><div class="battleCardPortrait" id="battleCardPortrait"></div><div><b id="battleCardName">ReefRider</b><div id="battleCardTitle" class="tiny">New Wave</div><div id="battleCardStats" class="tiny muted"></div></div></div></div><div class="card"><h3>Customize Profile</h3><label class="fieldLabel" for="usernameInput">Username</label><input id="usernameInput" maxlength="18" placeholder="Choose a username"><label class="fieldLabel" for="titleSelect">Battle-card title</label><select id="titleSelect"></select><label class="fieldLabel" for="frameSelect">Battle-card frame</label><select id="frameSelect"><option value="classic">Classic</option><option value="pearl">Pearl</option><option value="coral">Coral</option><option value="abyss">Abyss</option></select><label class="fieldLabel" for="backgroundSelect">Battle-card background</label><select id="backgroundSelect"><option value="lagoon">Lagoon</option><option value="deep">Deep Sea</option><option value="sunset">Sunset Reef</option><option value="arcade">Arcade Glow</option></select><button id="saveProfileBtn">SAVE PROFILE</button></div></div><div class="grid2"><div class="card"><h3>Account Stats</h3><div id="profileStats"></div></div><div class="card"><h3>Titles earned</h3><div id="earnedTitles" class="tiny muted"></div></div></div></div></section>
+<section id="social" class="screen"><div class="tabs"><button class="dark" data-go="lobby">← Lobby</button><button class="active">Friends & Tribes</button></div><div class="panel"><h2>FRIENDS & TRIBES</h2><p class="tiny muted">This single-file version saves your social list on this device. Online invites and cross-device clubs need a game server, which is not connected yet.</p><div class="grid2"><div class="card"><h3>Friends</h3><p class="tiny muted">Add a username to your local friends list.</p><div class="inputRow"><input id="friendInput" maxlength="18" placeholder="Friend username"><button id="addFriendBtn">ADD</button></div><div id="friendList"></div></div><div class="card"><h3>Your Tribe</h3><p class="tiny muted">Create a local club or save a tribe tag to represent the group you play with.</p><div id="tribeStatus"></div><label class="fieldLabel" for="tribeNameInput">Tribe name</label><input id="tribeNameInput" maxlength="22" placeholder="Coral Guardians"><label class="fieldLabel" for="tribeTagInput">Tribe tag</label><input id="tribeTagInput" maxlength="8" placeholder="REEF"><div class="hero-actions"><button id="createTribeBtn">CREATE TRIBE</button><button class="dark" id="joinTribeBtn">JOIN BY TAG</button><button class="secondary" id="leaveTribeBtn">LEAVE</button></div></div></div></div></section>
+<section id="battle" class="screen"><div id="gameWrap"><div class="gameHud"><span id="gameHealth">❤️ 3200</span><span id="gameAlive">Fighters: 10</span><span id="gameSuper">SUPER 0%</span></div><div class="arenaCanvasWrap"><canvas id="game" width="900" height="900"></canvas><canvas id="battle3d" width="900" height="900" aria-label="3D brawlers in arena"></canvas></div>
+<div id="intro" class="overlay show"><div class="overlayBox"><h1>SHOWDOWN</h1><p class="muted">Battle cards · Match starting soon</p><div id="battleCards" class="battlecards"></div><div class="count" id="countdown">3</div><p class="tiny muted">The arena opens when the countdown ends.</p></div></div>
+<div id="end" class="overlay"><div class="overlayBox"><h1 id="endTitle">VICTORY!</h1><p id="endText"></p><div class="hero-actions"><button id="again">PLAY AGAIN</button><button class="secondary" id="returnLobby">RETURN TO LOBBY</button></div></div></div>
+</div><p class="tiny muted">Controls: WASD / arrow keys to move · mouse to aim and fire · Space for Super · E for Tide Trick. Touch: left side moves, right side aims and fires.</p></section>
+</main><canvas id="modelRenderBuffer" width="256" height="256" aria-hidden="true"></canvas><div id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const brawlers=[
+{id:'riff',name:'Riff',emoji:'🐟',rarity:'Starter · Common',cls:'Controller',hp:3400,speed:205,range:270,desc:'A curious manta ray who rides reef currents and flicks sweeping waves at anyone in the way.',attack:'Wave Flick',super:'Riptide',gadget:'Current Skip',pearl:'Foam Guard',color:'#25b9c2',damage:360,rate:.62,shots:1,spread:0,projectileSpeed:455,superType:'dash',lore:'Riff grew up exploring hidden reef passages. After discovering how currents could carry even the smallest swimmer, Riff learned to turn the tide into a playful but powerful force.'},
+{id:'clack',name:'Clack',emoji:'🦀',rarity:'Rare',cls:'Tank',hp:4800,speed:165,range:195,desc:'A stubborn coconut crab with a massive reef-covered shell and one oversized claw.',attack:'Shell Slam',super:'Coconut Crash',gadget:'Shell Brace',pearl:'Barnacle Guard',color:'#e77b55',damage:170,rate:.82,shots:3,spread:.34,projectileSpeed:390,superType:'slam',lore:'Clack made a home inside a sunken coconut shell. When rough currents began scattering the reef homes nearby, Clack decided to become the reef’s biggest and bravest shield.'},
+{id:'prickle',name:'Prickle',emoji:'🐡',rarity:'Super Rare',cls:'Damage Dealer',hp:3200,speed:185,range:325,desc:'A daring pufferfish adventurer who fires sharp spines with remarkable precision.',attack:'Spine Shot',super:'Spine Barrage',gadget:'Puff Up',pearl:'Deep Pressure',color:'#ffc34d',damage:560,rate:.88,shots:1,spread:0,projectileSpeed:570,superType:'fan',lore:'Prickle mapped the reef’s trickiest tunnels and learned to defend every discovery. A collection of polished diving goggles and a fearless attitude make Prickle impossible to miss.'},
+{id:'murk',name:'Murk',emoji:'🦑',rarity:'Epic',cls:'Assassin',hp:2850,speed:245,range:350,desc:'A mysterious squid rogue who slips through the blue and appears where opponents least expect.',attack:'Ink Dart',super:'Blackwater Blink',gadget:'Ink Feint',pearl:'Darkwater',color:'#9c82e8',damage:310,rate:.49,shots:1,spread:0,projectileSpeed:525,superType:'blink',lore:'Murk once guided lost travelers through the darkest trenches. After learning every shadow and shortcut, Murk became the reef’s most elusive protector.'},
+{id:'yaz',name:'Yaz',emoji:'🪼',rarity:'Mythic',cls:'Damage Dealer',hp:3700,speed:225,range:210,desc:'A mischievous lion’s-mane jellyfish fighter with glowing tentacles and sweeping water attacks.',attack:'Tidal Slash',super:'Rushing Tide',gadget:'Jellyfish Juke',pearl:'Glowing Current',color:'#a66be8',damage:155,rate:.66,shots:3,spread:.25,projectileSpeed:415,superType:'tidal',lore:'Yaz learned to dance through the reef’s strongest currents, turning each sweeping motion into a ribbon of water. Starfish and pearls decorate a flowing mane that glows in the deep.'},
+{id:'byte',name:'BYTE',emoji:'🕹️',rarity:'Legendary',cls:'Controller',hp:3350,speed:190,range:365,desc:'A pixel-powered deep-sea arcade guardian whose digital pulses glitch across the battlefield.',attack:'Pixel Pulse',super:'Glitch Grid',gadget:'Extra Life',pearl:'Data Current',color:'#49e6d2',damage:205,rate:.67,shots:2,spread:.12,projectileSpeed:500,superType:'grid',lore:'Deep beneath the old arcade pier, a forgotten game cabinet flickered back to life. BYTE emerged from its glowing screen, determined to turn the whole ocean into one enormous adventure.'}
+];
+const gearNames=['Swift Flippers','Barnacle Armor','Sea Sponge','Scope Lens','Bubble Battery','Coral Boots','Pearl Polish','Reef Radar'];
+const gearDesc=['Move a little faster.','Gain a small maximum-health bonus.','Recover health while safe.','Slightly longer attack range.','Super charges faster.','Reduce incoming damage.','Earn a few more Pearls after matches.','Reveal nearby opponents sooner.'];
+
+const abilityKits={
+ riff:{tricks:[{name:'Current Skip',desc:'Dash forward in the direction you are facing.',action:'dash'},{name:'Foam Shelter',desc:'Restore a little health and gain a short shield.',action:'shieldheal'}],pearls:[{name:'Foam Guard',desc:'Take 10% less damage.',effect:'guard'},{name:'Swift Current',desc:'Move 7% faster.',effect:'swift'}]},
+ clack:{tricks:[{name:'Shell Brace',desc:'Brace behind your shell for a strong temporary shield.',action:'shield'},{name:'Claw Quake',desc:'Send a short-range burst around yourself.',action:'slam'}],pearls:[{name:'Barnacle Guard',desc:'Take 12% less damage.',effect:'guard'},{name:'Hardy Carapace',desc:'Gain a small maximum-health bonus.',effect:'health'}]},
+ prickle:{tricks:[{name:'Puff Up',desc:'Gain a temporary shield and push nearby foes back.',action:'shield'},{name:'Pinpoint Volley',desc:'Fire a quick fan of extra spines.',action:'burst'}],pearls:[{name:'Deep Pressure',desc:'Deal 8% more attack damage.',effect:'damage'},{name:'Spine Charge',desc:'Charge your Super 15% faster.',effect:'super'}]},
+ murk:{tricks:[{name:'Ink Feint',desc:'Blink a short distance forward.',action:'dash'},{name:'Blackwater Cloud',desc:'Release a burst of ink-like shots around you.',action:'burst'}],pearls:[{name:'Darkwater',desc:'Move 7% faster.',effect:'swift'},{name:'Ambush Ink',desc:'Deal 10% more damage after moving.',effect:'damage'}]},
+ yaz:{tricks:[{name:'Jellyfish Juke',desc:'Dash forward with a quick current.',action:'dash'},{name:'Pearl Veil',desc:'Heal and gain a brief protective veil.',action:'shieldheal'}],pearls:[{name:'Glowing Current',desc:'Charge your Super 15% faster.',effect:'super'},{name:'Lion’s Mane',desc:'Increase attack damage by 8%.',effect:'damage'}]},
+ byte:{tricks:[{name:'Extra Life',desc:'Restore health and gain a temporary shield.',action:'shieldheal'},{name:'Glitch Burst',desc:'Launch a spread of digital pulses.',action:'burst'}],pearls:[{name:'Data Current',desc:'Increase attack range by 10%.',effect:'range'},{name:'Patch Protocol',desc:'Take 10% less damage.',effect:'guard'}]}
+};
+const bioFragments={
+ clack:['A reef wanderer once made a home inside a sunken shell.','When rough currents scattered nearby homes, this guardian refused to leave anyone behind.','The protector finally became known for one enormous claw and an even bigger heart.'],
+ prickle:['A fearless explorer mapped the narrowest tunnels of the reef.','A set of polished diving goggles became a trusted companion on every expedition.','The explorer learned to turn a prickly defense into a precise way to protect discoveries.'],
+ murk:['A quiet guide once led lost travelers through the darkest trenches.','Over time, every shadow and shortcut became familiar.','Now the elusive guardian protects the reef from places no one expects.'],
+ yaz:['A playful sea-dweller learned to dance through the strongest ocean currents.','Each movement shaped ribbons of water, while glowing strands flowed behind.','Starfish and pearls became treasured decorations for a radiant mane from the deep.'],
+ byte:['Far beneath an old pier, a forgotten arcade cabinet flickered back to life.','A digital guardian stepped out of its glowing screen, carrying a world of pixel patterns.','The ocean became one enormous adventure for the new keeper of the deep-sea arcade.']
+};
+const clamMilestones=[
+ {at:100,label:'First Shell Trophy',reward:'100 Seashells',type:'seashells',amount:100},
+ {at:250,label:'Pearl Pouch',reward:'150 Pearls',type:'pearls',amount:150},
+ {at:500,label:'Reef Supplies',reward:'100 Strength Tokens',type:'strength',amount:100},
+ {at:900,label:'Crystal Cache',reward:'75 Crystals',type:'crystals',amount:75},
+ {at:1400,label:'Collector’s Reserve',reward:'250 Seashells',type:'seashells',amount:250},
+ {at:2200,label:'Veteran’s Trove',reward:'250 Pearls',type:'pearls',amount:250},
+ {at:3500,label:'Legend of the Lagoon',reward:'200 Crystals',type:'crystals',amount:200}
+];
+const achievementDefs=[
+ {id:'first-match',name:'Into the Tide',desc:'Finish your first match.',stat:'matches',goal:1,reward:'50 Pearls',type:'pearls',amount:50},
+ {id:'five-matches',name:'Regular at the Reef',desc:'Finish five matches.',stat:'matches',goal:5,reward:'100 Seashells',type:'seashells',amount:100},
+ {id:'ten-kos',name:'Reef Rumbler',desc:'Earn ten KOs.',stat:'kos',goal:10,reward:'100 Strength Tokens',type:'strength',amount:100},
+ {id:'first-win',name:'Top of the Tide',desc:'Win a Showdown match.',stat:'wins',goal:1,reward:'75 Pearls',type:'pearls',amount:75},
+ {id:'two-brawlers',name:'Growing Roster',desc:'Unlock two brawlers.',stat:'unlocks',goal:2,reward:'100 Seashells',type:'seashells',amount:100},
+ {id:'five-brawlers',name:'Full Tide Pool',desc:'Unlock all six current brawlers.',stat:'unlocks',goal:6,reward:'150 Crystals',type:'crystals',amount:150},
+ {id:'first-prestige',name:'A New Current',desc:'Reach Prestige 1 with any brawler.',stat:'prestige',goal:1,reward:'Reef Veteran title',type:'title',amount:'Reef Veteran'},
+ {id:'clam-500',name:'Clam Collector',desc:'Earn 500 lifetime Clams.',stat:'clams',goal:500,reward:'100 Pearls',type:'pearls',amount:100},
+ {id:'all-abilities',name:'Tactical Tide',desc:'Choose a Tide Trick and Pearl Power for every brawler you own.',stat:'loadouts',goal:6,reward:'100 Seashells',type:'seashells',amount:100},
+ {id:'skin-owner',name:'Style of the Sea',desc:'Unlock a non-default skin.',stat:'skins',goal:1,reward:'Coral Collector title',type:'title',amount:'Coral Collector'}
+];
+const skinThemes={
+ riff:[{id:'default',name:'Wave Rider',rarity:'Default',hue:0,cost:0},{id:'sunlit',name:'Sunlit Glider',rarity:'Rare',hue:32,cost:250},{id:'storm',name:'Storm Current',rarity:'Epic',hue:185,cost:450}],
+ clack:[{id:'default',name:'Reef Guardian',rarity:'Default',hue:0,cost:0},{id:'ember',name:'Ember Shell',rarity:'Rare',hue:18,cost:250},{id:'moonstone',name:'Moonstone Claw',rarity:'Epic',hue:205,cost:450}],
+ prickle:[{id:'default',name:'Spine Scout',rarity:'Default',hue:0,cost:0},{id:'tangerine',name:'Tangerine Spike',rarity:'Rare',hue:330,cost:250},{id:'glacier',name:'Glacier Prickle',rarity:'Epic',hue:175,cost:450}],
+ murk:[{id:'default',name:'Shadow Guide',rarity:'Default',hue:0,cost:0},{id:'toxic',name:'Toxic Current',rarity:'Rare',hue:75,cost:250},{id:'royal',name:'Royal Trench',rarity:'Epic',hue:215,cost:450}],
+ yaz:[{id:'default',name:'Lion’s Mane',rarity:'Default',hue:0,cost:0},{id:'rose',name:'Rose Tide',rarity:'Rare',hue:315,cost:250},{id:'starlight',name:'Starlight Jelly',rarity:'Epic',hue:190,cost:450,effect:'sparkles',effectColor:'#aafcff'}],
+ byte:[{id:'default',name:'Arcade Guardian',rarity:'Default',hue:0,cost:0},{id:'sunset',name:'Sunset Cabinet',rarity:'Rare',hue:28,cost:250},{id:'neon',name:'Neon Overdrive',rarity:'Epic',hue:285,cost:450,effect:'digital',effectColor:'#49e6d2'}]
+};
+
+// Signature Prestige titles: each brawler has a distinct five-step title path.
+const prestigeTitleNames={
+ riff:['Current Scout','Wave Chaser','Stormwing','Tidebreaker','Maelstrom Guardian'],
+ clack:['Shell Sentinel','Reef Bulwark','Ironclaw','Coral Colossus','Last Line of the Lagoon'],
+ prickle:['Spike Sprinter','Bristle Blitz','Quillstorm','Spine Sovereign','Apex of the Deep'],
+ murk:['Inkshadow','Gloom Drifter','Trench Phantom','Blackwater Wraith','The Unseen Current'],
+ yaz:['Moonlit Drift','Pearl Tempest','Radiant Tide','Lionmane Fury','Sovereign of the Surge'],
+ byte:['Bit Diver','Pixel Pilot','Glitchwave','Neon Overdrive','Deepcode Legend']
+};
+function prestigeTitleFor(id,levelIndex){return prestigeTitleNames[id]?.[levelIndex]||null}
+
+const costs=Array.from({length:10},(_,i)=>({p:40+i*35,s:20+i*18}));
+let savedProfile=null;try{savedProfile=JSON.parse(localStorage.getItem('tidePoolTussleProfile')||'null')}catch(e){}
+const defaults={selected:0,levels:[1,1,1,1,1,1],pearls:0,strength:0,crystals:0,seashells:0,totalClams:0,gearUnlocked:1,equippedGear:0,passXP:0,passTier:1,passOwned:'none',claimed:[],quests:{matches:0,kos:0,survival:0},questDone:[],ownedBrawlers:['riff'],brawlerClams:{},prestige:{},roadProgress:{},clamClaims:[],stats:{matches:0,wins:0,kos:0},achievementClaims:[],loadouts:{},unlockedRelics:[0],equippedRelics:{},ownedSkins:{},equippedSkins:{},username:'ReefRider',battleCard:{title:'New Wave',frame:'classic',background:'lagoon'},earnedTitles:['New Wave'],friends:[],tribe:null,dailyWins:{date:'',wins:0,claims:[]}};
+let profile={...defaults,...(savedProfile||{})};
+profile.levels=Array.from({length:brawlers.length},(_,i)=>Math.max(1,Math.min(11,Number(profile.levels?.[i])||1)));
+profile.selected=Math.max(0,Math.min(brawlers.length-1,Number(profile.selected)||0));
+profile.pearls=Math.max(0,Number(profile.pearls)||0);profile.strength=Math.max(0,Number(profile.strength)||0);profile.crystals=Math.max(0,Number(profile.crystals)||0);
+let selected=profile.selected,levels=profile.levels,pearls=profile.pearls,strength=profile.strength,crystals=profile.crystals,gearUnlocked=profile.gearUnlocked,equippedGear=profile.equippedGear,passXP=profile.passXP,passTier=profile.passTier,passOwned=profile.passOwned,claimed=new Set(profile.claimed||[]),matchNo=0;
+let questProgress={...defaults.quests,...(profile.quests||{})},questDone=new Set(profile.questDone||[]);
+// Progression/social systems are stored in the same local profile for a portable single-file game.
+profile.ownedBrawlers=Array.isArray(savedProfile?.ownedBrawlers)?savedProfile.ownedBrawlers:(savedProfile?brawlers.map(b=>b.id):['riff']);
+if(!profile.ownedBrawlers.includes('riff'))profile.ownedBrawlers.unshift('riff');
+profile.seashells=Math.max(0,Number(profile.seashells)||0);
+profile.brawlerClams=profile.brawlerClams&&typeof profile.brawlerClams==='object'?profile.brawlerClams:{};
+profile.prestige=profile.prestige&&typeof profile.prestige==='object'?profile.prestige:{};
+profile.roadProgress=profile.roadProgress&&typeof profile.roadProgress==='object'?profile.roadProgress:{};
+profile.stats={matches:0,wins:0,kos:0,...(profile.stats||{})};
+profile.clamClaims=Array.isArray(profile.clamClaims)?profile.clamClaims:[];
+profile.achievementClaims=Array.isArray(profile.achievementClaims)?profile.achievementClaims:[];
+profile.loadouts=profile.loadouts&&typeof profile.loadouts==='object'?profile.loadouts:{};
+profile.unlockedRelics=Array.isArray(savedProfile?.unlockedRelics)?savedProfile.unlockedRelics:Array.from({length:Math.max(1,Math.min(8,Number(savedProfile?.gearUnlocked)||1))},(_,i)=>i);
+profile.equippedRelics=profile.equippedRelics&&typeof profile.equippedRelics==='object'?profile.equippedRelics:{};
+profile.ownedSkins=profile.ownedSkins&&typeof profile.ownedSkins==='object'?profile.ownedSkins:{};
+profile.equippedSkins=profile.equippedSkins&&typeof profile.equippedSkins==='object'?profile.equippedSkins:{};
+profile.battleCard={title:'New Wave',frame:'classic',background:'lagoon',...(profile.battleCard||{})};
+profile.username=String(profile.username||'ReefRider').slice(0,18);
+profile.earnedTitles=Array.isArray(profile.earnedTitles)?profile.earnedTitles:['New Wave'];
+// Replace generic legacy Prestige labels with the earned brawler-specific signature titles.
+const obsoletePrestigeTitles=new Set(['Tidal Rookie','Current Captain','Abyss Ace','Lagoon Legend','Prestige Master']);
+profile.earnedTitles=profile.earnedTitles.filter(t=>!obsoletePrestigeTitles.has(t)&&!/^.+ Prestige \d+$/i.test(String(t)));
+for(const b of brawlers){for(let i=0;i<Math.min(5,Number(profile.prestige[b.id])||0);i++){const title=prestigeTitleFor(b.id,i);if(title&&!profile.earnedTitles.includes(title))profile.earnedTitles.push(title)}}
+profile.friends=Array.isArray(profile.friends)?profile.friends:[];
+profile.tribe=profile.tribe||null;
+profile.dailyWins=profile.dailyWins&&typeof profile.dailyWins==='object'?profile.dailyWins:{date:'',wins:0,claims:[]};
+for(const b of brawlers){profile.brawlerClams[b.id]=Math.max(0,Number(profile.brawlerClams[b.id])||0);profile.prestige[b.id]=Math.max(0,Number(profile.prestige[b.id])||0);profile.roadProgress[b.id]=Math.max(0,Number(profile.roadProgress[b.id])||0);if(!profile.loadouts[b.id])profile.loadouts[b.id]={trick:0,pearl:0};if(!profile.equippedRelics[b.id])profile.equippedRelics[b.id]=[Number(profile.equippedGear)||0];if(!profile.ownedSkins[b.id])profile.ownedSkins[b.id]=['default'];if(!profile.equippedSkins[b.id])profile.equippedSkins[b.id]='default';}
+profile.totalClams=Math.max(Number(profile.totalClams)||0,Object.values(profile.brawlerClams).reduce((a,v)=>a+v,0));
+
+let game=null,keys={},mouse={x:450,y:450,down:false},moveTouch=null,aimTouch=null,loopId=null,last=0;
+function level(){return levels[selected]}
+function stats(i=selected){let b=brawlers[i],lv=levels[i],hp=b.hp+(lv-1)*150;return {...b,hp,damage:b.damage+(lv-1)*28,range:b.range+(lv-1)*4}}
+function toast(t){$('toast').textContent=t;$('toast').style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').style.display='none',2200)}
+const modelThumbs={};
+let heroRenderer=null,thumbRenderer=null,battleRenderer=null,heroAnimId=0,heroClock=0,heroLastFrame=0,battleLastFrame=0;
+const GL_VERTEX=`attribute vec3 aPosition;attribute vec3 aNormal;uniform mat4 uMVP;uniform mat4 uModel;varying vec3 vNormal;varying vec3 vWorld;void main(){vec4 world=uModel*vec4(aPosition,1.0);vWorld=world.xyz;vNormal=mat3(uModel)*aNormal;gl_Position=uMVP*vec4(aPosition,1.0);}`;
+const GL_FRAGMENT=`precision mediump float;uniform vec3 uColor;varying vec3 vNormal;varying vec3 vWorld;void main(){vec3 n=normalize(vNormal);vec3 lightDir=normalize(vec3(-0.38,0.76,0.54));float diff=max(dot(n,lightDir),0.0);float rim=pow(1.0-max(dot(n,normalize(vec3(0.0,0.22,1.0))),0.0),2.0);float spec=pow(max(dot(reflect(-lightDir,n),normalize(vec3(0.0,0.35,1.0))),0.0),18.0);vec3 base=uColor*(0.39+0.62*diff)+vec3(0.10,0.19,0.22)*rim*0.34+vec3(0.25,0.32,0.34)*spec*0.20;gl_FragColor=vec4(base,1.0);}`;
+function glShader(gl,type,source){const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s)||'Shader compile failed');return s}
+function makeRenderer(canvas){
+  const gl=canvas.getContext('webgl',{alpha:true,antialias:true,depth:true,preserveDrawingBuffer:true,premultipliedAlpha:false});
+  if(!gl)return null;
+  const program=gl.createProgram();gl.attachShader(program,glShader(gl,gl.VERTEX_SHADER,GL_VERTEX));gl.attachShader(program,glShader(gl,gl.FRAGMENT_SHADER,GL_FRAGMENT));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program)||'WebGL link failed');
+  gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.disable(gl.CULL_FACE);gl.clearColor(0,0,0,0);
+  return {gl,program,loc:{p:gl.getAttribLocation(program,'aPosition'),n:gl.getAttribLocation(program,'aNormal'),mvp:gl.getUniformLocation(program,'uMVP'),model:gl.getUniformLocation(program,'uModel'),color:gl.getUniformLocation(program,'uColor')},meshes:new Map(),canvas};
+}
+function matIdentity(){return [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]}
+function matMul(a,b){const o=new Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o}
+function matT(x,y,z){const m=matIdentity();m[12]=x;m[13]=y;m[14]=z;return m}
+function matRX(a){const c=Math.cos(a),s=Math.sin(a);return [1,0,0,0,0,c,s,0,0,-s,c,0,0,0,0,1]}
+function matRY(a){const c=Math.cos(a),s=Math.sin(a);return [c,0,-s,0,0,1,0,0,s,0,c,0,0,0,0,1]}
+function matRZ(a){const c=Math.cos(a),s=Math.sin(a);return [c,s,0,0,-s,c,0,0,0,0,1,0,0,0,0,1]}
+function matS(s){return [s,0,0,0,0,s,0,0,0,0,s,0,0,0,0,1]}
+function matPart(x,y,z,rx=0,ry=0,rz=0){return matMul(matT(x,y,z),matMul(matRY(ry),matMul(matRX(rx),matRZ(rz))))}
+function vecNorm(v){const l=Math.hypot(v[0],v[1],v[2])||1;return [v[0]/l,v[1]/l,v[2]/l]}
+function matLook(eye,center,up){const z=vecNorm([eye[0]-center[0],eye[1]-center[1],eye[2]-center[2]]),x=vecNorm([up[1]*z[2]-up[2]*z[1],up[2]*z[0]-up[0]*z[2],up[0]*z[1]-up[1]*z[0]]),y=[z[1]*x[2]-z[2]*x[1],z[2]*x[0]-z[0]*x[2],z[0]*x[1]-z[1]*x[0]];return [x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-(x[0]*eye[0]+x[1]*eye[1]+x[2]*eye[2]),-(y[0]*eye[0]+y[1]*eye[1]+y[2]*eye[2]),-(z[0]*eye[0]+z[1]*eye[1]+z[2]*eye[2]),1]}
+function matPerspective(fov,aspect,near,far){const f=1/Math.tan(fov/2),nf=1/(near-far);return [f/aspect,0,0,0,0,f,0,0,0,0,(far+near)*nf,-1,0,0,2*far*near*nf,0]}
+function matOrtho(l,r,t,b,n,f){return [2/(r-l),0,0,0,0,2/(t-b),0,0,0,0,-2/(f-n),0,-(r+l)/(r-l),-(t+b)/(t-b),-(f+n)/(f-n),1]}
+function meshFromData(renderer,positions,normals,indices){const gl=renderer.gl,make=(data)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);return b};const pb=make(positions),nb=make(normals),ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(indices),gl.STATIC_DRAW);return {pb,nb,ib,count:indices.length}}
+function cachedMesh(renderer,key,build){if(renderer.meshes.has(key))return renderer.meshes.get(key);const d=build(),m=meshFromData(renderer,d.p,d.n,d.i);renderer.meshes.set(key,m);return m}
+function meshSphere(r,lat=14,lon=20){const [rx,ry,rz]=r;return {p:[],n:[],i:[]}}
+function getSphere(R,rx,ry,rz,lat=14,lon=20){return cachedMesh(R,`s:${rx},${ry},${rz},${lat},${lon}`,()=>{const p=[],n=[],i=[];for(let y=0;y<=lat;y++){const v=y/lat,th=v*Math.PI;for(let x=0;x<=lon;x++){const u=x/lon*Math.PI*2,s=Math.sin(th),cx=Math.cos(u)*s,cy=Math.cos(th),cz=Math.sin(u)*s;p.push(cx*rx,cy*ry,cz*rz);const nn=vecNorm([cx/rx,cy/ry,cz/rz]);n.push(...nn)}}for(let y=0;y<lat;y++)for(let x=0;x<lon;x++){const a=y*(lon+1)+x,b=a+lon+1;i.push(a,b,a+1,b,b+1,a+1)}return {p,n,i}})}
+function getBox(R,w,h,d){return cachedMesh(R,`b:${w},${h},${d}`,()=>{const p=[],n=[],i=[],faces=[[[0,0,1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]],[[0,0,-1],[1,-1,-1],[-1,-1,-1],[-1,1,-1],[1,1,-1]],[[1,0,0],[1,-1,1],[1,-1,-1],[1,1,-1],[1,1,1]],[[-1,0,0],[-1,-1,-1],[-1,-1,1],[-1,1,1],[-1,1,-1]],[[0,1,0],[-1,1,1],[1,1,1],[1,1,-1],[-1,1,-1]],[[0,-1,0],[-1,-1,-1],[1,-1,-1],[1,-1,1],[-1,-1,1]]];for(const f of faces){const base=p.length/3;p.push(f[1][0]*w/2,f[1][1]*h/2,f[1][2]*d/2,f[2][0]*w/2,f[2][1]*h/2,f[2][2]*d/2,f[3][0]*w/2,f[3][1]*h/2,f[3][2]*d/2,f[4][0]*w/2,f[4][1]*h/2,f[4][2]*d/2);for(let k=0;k<4;k++)n.push(...f[0]);i.push(base,base+1,base+2,base,base+2,base+3)}return {p,n,i}})}
+function getCylinder(R,rb,rt,h,sides=12){return cachedMesh(R,`c:${rb},${rt},${h},${sides}`,()=>{const p=[],n=[],i=[];for(let k=0;k<=sides;k++){const a=k/sides*Math.PI*2,c=Math.cos(a),s=Math.sin(a),slope=(rb-rt)/h,nn=vecNorm([c,slope,s]);p.push(rb*c,-h/2,rb*s,rt*c,h/2,rt*s);n.push(...nn,...nn);if(k<sides){const q=k*2;i.push(q,q+1,q+2,q+1,q+3,q+2)}}for(let k=0;k<sides;k++){let a=k/sides*Math.PI*2,b=(k+1)/sides*Math.PI*2,base=p.length/3;p.push(0,-h/2,0,rb*Math.cos(a),-h/2,rb*Math.sin(a),rb*Math.cos(b),-h/2,rb*Math.sin(b));n.push(0,-1,0,0,-1,0,0,-1,0);i.push(base,base+2,base+1);base=p.length/3;p.push(0,h/2,0,rt*Math.cos(b),h/2,rt*Math.sin(b),rt*Math.cos(a),h/2,rt*Math.sin(a));n.push(0,1,0,0,1,0,0,1,0);i.push(base,base+1,base+2)}return {p,n,i}})}
+function getTorus(R,major,minor,seg=20,tube=8){return cachedMesh(R,`t:${major},${minor},${seg},${tube}`,()=>{const p=[],n=[],i=[];for(let a=0;a<=seg;a++){const u=a/seg*Math.PI*2;for(let b=0;b<=tube;b++){const v=b/tube*Math.PI*2,cv=Math.cos(v),sv=Math.sin(v),ca=Math.cos(u),sa=Math.sin(u);p.push((major+minor*cv)*ca,(major+minor*cv)*sa,minor*sv);n.push(cv*ca,cv*sa,sv)}}for(let a=0;a<seg;a++)for(let b=0;b<tube;b++){let q=a*(tube+1)+b,w=q+tube+1;i.push(q,w,q+1,w,w+1,q+1)}return {p,n,i}})}
+function getPoly(R,key,points,depth){return cachedMesh(R,`poly:${key}`,()=>{const p=[],n=[],i=[];let cx=points.reduce((s,v)=>s+v[0],0)/points.length,cy=points.reduce((s,v)=>s+v[1],0)/points.length,N=points.length;for(const z of [depth/2,-depth/2]){const base=p.length/3;p.push(cx,cy,z);n.push(0,0,z>0?1:-1);for(const pt of points){p.push(pt[0],pt[1],z);n.push(0,0,z>0?1:-1)}for(let k=0;k<N;k++){const a=base+1+k,b=base+1+(k+1)%N;if(z>0)i.push(base,a,b);else i.push(base,b,a)}}for(let k=0;k<N;k++){const a=points[k],b=points[(k+1)%N],dx=b[0]-a[0],dy=b[1]-a[1],nn=vecNorm([dy,-dx,0]),base=p.length/3;p.push(a[0],a[1],-depth/2,b[0],b[1],-depth/2,b[0],b[1],depth/2,a[0],a[1],depth/2);for(let j=0;j<4;j++)n.push(...nn);i.push(base,base+1,base+2,base,base+2,base+3)}return {p,n,i}})}
+function getStar(R,r=0.25,inner=0.12,depth=0.07){const points=[];for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr=k%2?r===0?inner:inner:r;points.push([Math.cos(a)*rr,Math.sin(a)*rr])}return getPoly(R,`star:${r},${inner},${depth}`,points,depth)}
+function drawMesh(R,mesh,model,pv,color){const gl=R.gl,l=R.loc;gl.bindBuffer(gl.ARRAY_BUFFER,mesh.pb);gl.enableVertexAttribArray(l.p);gl.vertexAttribPointer(l.p,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,mesh.nb);gl.enableVertexAttribArray(l.n);gl.vertexAttribPointer(l.n,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,mesh.ib);const mvp=matMul(pv,model);gl.uniformMatrix4fv(l.mvp,false,new Float32Array(mvp));gl.uniformMatrix4fv(l.model,false,new Float32Array(model));gl.uniform3fv(l.color,new Float32Array(hexRgb(color)));gl.drawElements(gl.TRIANGLES,mesh.count,gl.UNSIGNED_SHORT,0)}
+function hexRgb(hex){const h=hex.replace('#','');return [parseInt(h.slice(0,2),16)/255,parseInt(h.slice(2,4),16)/255,parseInt(h.slice(4,6),16)/255]}
+function vAdd(a,b){return [a[0]+b[0],a[1]+b[1],a[2]+b[2]]}
+function scenePart(R,pv,root,mesh,x,y,z,color,rx=0,ry=0,rz=0){drawMesh(R,mesh,matMul(root,matPart(x,y,z,rx,ry,rz)),pv,color)}
+function partSphere(R,pv,root,x,y,z,rx,ry,rz,color,rot=[0,0,0]){scenePart(R,pv,root,getSphere(R,rx,ry,rz),x,y,z,color,rot[0],rot[1],rot[2])}
+function partBox(R,pv,root,x,y,z,w,h,d,color,rot=[0,0,0]){scenePart(R,pv,root,getBox(R,w,h,d),x,y,z,color,rot[0],rot[1],rot[2])}
+function partCylinder(R,pv,root,x,y,z,rb,rt,h,color,rot=[0,0,0]){scenePart(R,pv,root,getCylinder(R,rb,rt,h),x,y,z,color,rot[0],rot[1],rot[2])}
+function partTorus(R,pv,root,x,y,z,major,minor,color,rot=[0,0,0]){scenePart(R,pv,root,getTorus(R,major,minor),x,y,z,color,rot[0],rot[1],rot[2])}
+function partStar(R,pv,root,x,y,z,size,color,rot=[0,0,0]){scenePart(R,pv,root,getStar(R,size,size*.47,.075),x,y,z,color,rot[0],rot[1],rot[2])}
+function partFin(R,pv,root,side,color,detail,time=0){const pts=side>0?[[0,.22],[1.55,.36],[1.15,-.23],[.18,-.27]]:[[0,.22],[-1.55,.36],[-1.15,-.23],[-.18,-.27]];const flap=Math.sin(time*3+side)*.12;scenePart(R,pv,root,getPoly(R,`manta-fin-${side}`,pts,.12),0,1.25,0,color,0,0,side*(.05+flap));if(detail){const x=side*.81;partSphere(R,pv,root,x,1.26,.07,.55,.12,.23,'#55e5dd',[0,0,side*.15])}}
+function partSegment(R,pv,root,a,b,r,color){const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],len=Math.hypot(dx,dy,dz),mid=[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2],rx=Math.acos(Math.max(-1,Math.min(1,dy/(len||1)))),ry=Math.atan2(dx,dz);partCylinder(R,pv,root,mid[0],mid[1],mid[2],r,r,len,color,[rx,ry,0]);partSphere(R,pv,root,b[0],b[1],b[2],r*1.04,r*1.04,r*1.04,color)}
+function drawCharacter(R,b,time,root,detail=true,flash=false){
+ const P=(...args)=>partSphere(R,pv,root,...args),B=(...args)=>partBox(R,pv,root,...args),C=(...args)=>partCylinder(R,pv,root,...args),T=(...args)=>partTorus(R,pv,root,...args),S=(...args)=>partStar(R,pv,root,...args),L=(...args)=>partSegment(R,pv,root,...args);
+ const pv=R.pv,white='#fff4e7',dark='#173748',black='#18283c',accent='#64e5df',bob=Math.sin(time*2.5)*.035;
+ P(0,.07,0,.68,.055,.4,'#123d4c');
+ if(b.id==='riff'){
+  partFin(R,pv,root,-1,'#123e74',detail,time);partFin(R,pv,root,1,'#123e74',detail,time);
+  P(0,1.24+bob,.12,.57,.55,.54,flash?'#ffffff':'#163d80');P(0,1.12+bob,.54,.39,.35,.18,'#f0f4f3');
+  P(-.22,1.34+bob,.69,.13,.17,.075,white);P(.22,1.34+bob,.69,.13,.17,.075,white);P(-.19,1.33+bob,.76,.052,.08,.035,black);P(.25,1.33+bob,.76,.052,.08,.035,black);
+  T(-.23,1.68+bob,.38,.22,.065,'#f2a52b');T(.23,1.68+bob,.38,.22,.065,'#f2a52b');P(-.23,1.68+bob,.42,.16,.12,.055,'#3bbdd9');P(.23,1.68+bob,.42,.16,.12,.055,'#3bbdd9');
+  T(0,.82+bob,.02,.43,.12,'#ffc64f',[Math.PI/2,0,0]);B(.49,.65+bob,.43,.35,.34,.2,'#8b542f',[0,0,-.1]);B(.49,.67+bob,.55,.22,.2,.04,'#e5b85d');S(-.5,.89+bob,.54,.17,'#ff8b62');
+  L([0,.73+bob,-.3],[-.12,.46+bob,-.69],.095,'#2a73b5');P(-.12,.46+bob,-.69,.10,.12,.14,'#2a73b5');
+ }else if(b.id==='clack'){
+  P(0,1.13+bob,.12,.67,.67,.53,flash?'#ffffff':'#d95843');
+  P(0,1.67+bob,-.16,.86,.75,.65,'#c9bbdf');P(-.38,2.05+bob,.26,.28,.2,.2,'#e3d8f0');P(.42,2.03+bob,.25,.27,.19,.19,'#e3d8f0');
+  // purple shell scallops and the starfish badge
+  P(0,1.9+bob,.34,.66,.46,.22,'#ddcff0');S(.18,2.15+bob,.55,.23,'#ff805f');
+  B(0,1.39+bob,.57,.95,.18,.12,'#372a63');
+  P(-.27,1.31+bob,.67,.13,.15,.07,white);P(.27,1.31+bob,.67,.13,.15,.07,white);P(-.27,1.3+bob,.73,.06,.09,.04,black);P(.27,1.3+bob,.73,.06,.09,.04,black);
+  for(let s of [-1,1]){for(let k=0;k<2;k++){const x=s*(.53+k*.13),y=.76-k*.27;L([s*.43,y+.16+bob,.04],[x,y+bob,.05],.10,'#b84e43');L([x,y+bob,.05],[s*(.92+k*.12),y-.13+bob,.18],.09,'#d96c56')}
+   L([s*.46,1.05+bob,.15],[s*.83,1.03+bob,.28],.13,'#d95843');P(s*.94,1.06+bob,.34,.28,.29,.25,'#ed6b51');
+   L([s*.94,1.08+bob,.53],[s*1.17,1.32+bob,.57],.09,'#f58a68');L([s*.98,1.02+bob,.53],[s*1.2,.82+bob,.57],.09,'#f58a68');}
+ }else if(b.id==='prickle'){
+  P(0,1.18+bob,.12,.72,.73,.62,flash?'#ffffff':'#f5bd42');
+  const spikeAngles=[-2.9,-2.35,-1.8,-1.25,-.7,-.15,.4,.95,1.5,2.05,2.6,3.1];
+  for(const a of spikeAngles){const x=Math.sin(a)*.68,y=1.18+Math.cos(a)*.66+bob;const dx=Math.sin(a),dy=Math.cos(a),rx=Math.acos(Math.max(-1,Math.min(1,dy))),ry=dx===0?0:Math.sign(dx)*Math.PI/2;C(x,y,.10,.14,0,.40,'#ffe28a',[rx,ry,0]);}
+  for(const s of [-1,1]){C(s*.28,1.7+bob,.12,.13,0,.37,'#ffe28a',[0,0,-s*.55]);P(s*.47,1.15+bob,.59,.13,.11,.08,'#f1a52c')}
+  P(-.24,1.32+bob,.66,.15,.16,.075,white);P(.24,1.32+bob,.66,.15,.16,.075,white);P(-.22,1.31+bob,.72,.06,.08,.04,black);P(.26,1.31+bob,.72,.06,.08,.04,black);
+  T(.34,1.57+bob,.62,.18,.055,'#244d6e',[0,0,-.12]);P(.34,1.57+bob,.65,.10,.10,.04,'#e0faff');
+  B(0,.60+bob,.08,.66,.18,.3,'#88495a');S(0,.68+bob,.27,.15,'#ffd166');
+ }else if(b.id==='murk'){
+  P(0,1.12+bob,.1,.58,.71,.47,flash?'#ffffff':'#7752b5');
+  C(0,1.88+bob,-.02,.61,.04,.95,'#5b3d99',[0,0,.03]);P(0,2.22+bob,.0,.18,.12,.18,'#a27be5');
+  // hood brim and shadowed face
+  P(0,1.57+bob,.35,.58,.25,.2,'#45306f');P(0,1.29+bob,.51,.38,.34,.14,'#a17bd0');
+  P(-.2,1.34+bob,.64,.12,.14,.06,'#f9eaff');P(.2,1.34+bob,.64,.12,.14,.06,'#f9eaff');P(-.2,1.33+bob,.69,.05,.08,.03,'#30274a');P(.2,1.33+bob,.69,.05,.08,.03,'#30274a');
+  B(0,.77+bob,.04,.66,.44,.4,'#342653',[0,0,.04]);B(0,.56+bob,.26,.57,.13,.08,'#4b3975');
+  for(let s of [-1,1])for(let k=0;k<3;k++){let x=s*(.37+k*.05),y=.73-k*.23+bob;const sway=Math.sin(time*2.4+k*.7+s)*.07;L([s*.37,y+.25,.05],[s*.58+sway,y,.1],.085,'#6d4eb2');L([s*.58+sway,y,.1],[s*(.73+k*.05)+sway,.3-k*.1,.14],.07,'#8b66cb');if(detail)P(s*(.70+k*.05)+sway,.31-k*.1,.22,.07,.055,.05,'#bca0ed')}
+ }else if(b.id==='yaz'){
+  // Yaz: humanoid sea-dweller with a lion's-mane jellyfish crown and flowing tentacle hair.
+  // Her face, torso, arms, hands, legs and boots keep the silhouette from the approved character art.
+  const skin=flash?'#ffffff':'#a77add',skinLight='#c49ae9',hair='#542b9e',hairLight='#8a54cd',dress='#39216f',dressLight='#6841a6',aqua='#65e8e4',pearl='#ffe6ff';
+
+  // Legs and boots: clearly humanoid proportions.
+  L([-.16,.72+bob,.02],[-.19,.39+bob,.04],.115,'#56318e');
+  L([.16,.72+bob,.02],[.19,.39+bob,.04],.115,'#56318e');
+  P(-.19,.31+bob,.13,.15,.20,.23,'#34205f');P(.19,.31+bob,.13,.15,.20,.23,'#34205f');
+  P(-.19,.16+bob,.19,.17,.09,.24,'#28194d');P(.19,.16+bob,.19,.17,.09,.24,'#28194d');
+  T(-.19,.18+bob,.22,.13,.035,'#9b74d0');T(.19,.18+bob,.22,.13,.035,'#9b74d0');
+
+  // Fitted ocean-purple outfit, with a flared jelly-inspired overskirt.
+  P(0,.91+bob,0,.31,.34,.25,dress);
+  C(0,.76+bob,0,.43,.24,.46,dress,[0,0,0]);
+  P(0,1.20+bob,.08,.34,.34,.27,dress);
+  P(0,1.24+bob,.34,.20,.25,.055,dressLight);
+  P(0,1.23+bob,.40,.115,.12,.035,'#d7b5fa');
+  T(0,.98+bob,.08,.285,.045,'#e3b9ff');
+  P(0,.98+bob,.335,.13,.105,.035,'#ff91c7');
+  S(0,.99+bob,.38,.12,'#ff8496');
+  // Shoulder shells and pearl details.
+  P(-.34,1.39+bob,.02,.19,.16,.18,'#7348ad');P(.34,1.39+bob,.02,.19,.16,.18,'#7348ad');
+  P(-.36,1.45+bob,.16,.10,.09,.07,pearl);P(.36,1.45+bob,.16,.10,.09,.07,pearl);
+  S(-.35,1.53+bob,.22,.12,'#ff8998');S(.35,1.53+bob,.22,.12,'#ff8998');
+
+  // Arms, posed slightly outward with dark gloves and pearl cuffs.
+  L([-.34,1.40+bob,.03],[-.55,1.17+bob,.12],.105,skin);
+  L([-.55,1.17+bob,.12],[-.70,1.02+bob,.25],.09,skinLight);
+  P(-.73,1.00+bob,.29,.13,.11,.13,'#33205f');
+  T(-.57,1.16+bob,.18,.115,.035,'#d6b1f4');
+  L([.34,1.40+bob,.03],[.55,1.19+bob,.10],.105,skin);
+  L([.55,1.19+bob,.10],[.66,1.00+bob,.25],.09,skinLight);
+  P(.69,.98+bob,.29,.13,.11,.13,'#33205f');
+  T(.56,1.18+bob,.16,.115,.035,'#d6b1f4');
+  for(let f=0;f<3;f++){
+   L([-.75,1.02+bob,.30],[-.85-f*.035,.94+bob,.32],.035,'#33205f');
+   L([.71,1.00+bob,.30],[.80+f*.035,.92+bob,.32],.035,'#33205f');
+  }
+
+  // Neck and face: unmistakably humanoid rather than a floating jellyfish.
+  C(0,1.55+bob,.04,.14,.14,.22,skin);
+  P(0,1.91+bob,.10,.38,.43,.32,skin);
+  P(0,1.79+bob,.385,.25,.18,.075,skinLight);
+  // Eyes with expressive purple irises and eyeliner.
+  P(-.145,1.96+bob,.395,.115,.145,.055,'#fff1ff');P(.145,1.96+bob,.395,.115,.145,.055,'#fff1ff');
+  P(-.13,1.95+bob,.445,.061,.095,.035,'#7240ba');P(.16,1.95+bob,.445,.061,.095,.035,'#7240ba');
+  P(-.12,1.94+bob,.472,.027,.052,.018,'#251d43');P(.17,1.94+bob,.472,.027,.018,.018,'#251d43');
+  P(-.155,2.015+bob,.45,.13,.035,.025,'#3d236e');P(.15,2.015+bob,.45,.13,.035,.025,'#3d236e');
+  P(-.19,1.90+bob,.445,.03,.03,.018,'#ffffff');P(.11,1.90+bob,.445,.03,.03,.018,'#ffffff');
+  // Small confident smile.
+  L([-.07,1.78+bob,.458],[0,1.755+bob,.47],.018,'#563078');
+  L([0,1.755+bob,.47],[.085,1.78+bob,.458],.018,'#563078');
+
+  // Thick purple hair framing the face, with curled side locks.
+  P(0,2.16+bob,-.035,.43,.31,.34,hair);
+  P(-.34,2.02+bob,.12,.19,.30,.22,hairLight);P(.34,2.02+bob,.12,.19,.30,.22,hairLight);
+  P(-.34,1.80+bob,.16,.13,.24,.18,hair);P(.34,1.80+bob,.16,.13,.24,.18,hair);
+  P(-.25,2.12+bob,.31,.18,.16,.12,'#7541bc');P(.24,2.13+bob,.31,.18,.16,.12,'#7541bc');
+  // Signature starfish hair ornament and pearl clips.
+  S(-.27,2.16+bob,.435,.18,'#ff7f8d');P(-.27,2.16+bob,.46,.045,.045,.025,'#ffcf85');
+  P(.27,2.11+bob,.39,.075,.075,.05,'#ffe5a0');P(.39,1.97+bob,.30,.065,.065,.05,'#ffe5a0');
+
+  // Bell-shaped jellyfish crown, sitting above the hair rather than replacing her head.
+  P(0,2.43+bob,-.05,.49,.25,.40,'#c9a4f2');
+  P(0,2.49+bob,-.04,.37,.16,.32,'#e0c6ff');
+  T(0,2.30+bob,-.035,.46,.055,'#f0dfff',[Math.PI/2,0,0]);
+  for(let k=0;k<7;k++){
+   const x=(k-3)*.115;
+   P(x,2.43+bob,.325,.045,.065,.035,k%2?'#8ce9ef':'#f2d7ff');
+  }
+
+  // Long lion's-mane jellyfish tendrils cascade behind her shoulders and body.
+  // Each strand has several animated joints so it sways independently while she idles.
+  const maneCount=9;
+  for(let k=0;k<maneCount;k++){
+   const u=(k-(maneCount-1)/2)/((maneCount-1)/2);
+   const x0=u*.39;
+   const phase=time*2.0+k*.72;
+   const sway=Math.sin(phase)*.12;
+   const drift=Math.cos(phase*.83)*.08;
+   const z0=-.19-Math.abs(u)*.03;
+   const p0=[x0,2.22+bob,z0];
+   const p1=[x0+u*.13+sway*.35,1.89+bob,z0-.05];
+   const p2=[x0+u*.28+sway,1.47+bob,z0+.015];
+   const p3=[x0+u*.38+sway*1.35+drift,.94+bob,z0+.07];
+   const p4=[x0+u*.48+sway*1.65+drift,.53+bob,z0+.12];
+   const col=k%3===0?'#69e7ec':(k%3===1?'#bd8bea':'#8b61cd');
+   L(p0,p1,.075,col);L(p1,p2,.067,col);L(p2,p3,.055,col);L(p3,p4,.043,col);
+   if(detail){P(p2[0],p2[1],p2[2]+.045,.075,.075,.065,k%2?'#e7caff':'#a2f5ef');}
+  }
+  // Two brighter face-framing curls sit in front of the mane.
+  for(let side of [-1,1]){
+   const sway=Math.sin(time*2.2+side)*.07;
+   L([side*.32,2.13+bob,.31],[side*.49,1.89+bob,.35],.085,'#8e5bd0');
+   L([side*.49,1.89+bob,.35],[side*.52+sway,1.56+bob,.38],.07,'#69dfe9');
+   L([side*.52+sway,1.56+bob,.38],[side*.43+sway*1.3,1.29+bob,.40],.05,'#b88ce9');
+  }
+ }else{
+  // BYTE: a chunky pixel-arcade guardian, built from beveled-looking blocks.
+  B(0,1.18+bob,.08,1.10,1.12,.62,flash?'#ffffff':'#2b667b');B(0,1.55+bob,.43,.83,.57,.10,'#072f4a');B(0,1.55+bob,.50,.67,.41,.035,'#49e6d2');
+  B(-.20,1.62+bob,.54,.13,.16,.04,'#f7ffff');B(.20,1.62+bob,.54,.13,.16,.04,'#f7ffff');B(-.20,1.62+bob,.57,.06,.10,.025,'#173b50');B(.20,1.62+bob,.57,.06,.10,.025,'#173b50');B(0,1.33+bob,.56,.27,.07,.03,'#f8e6a6');
+  B(-.67,1.06+bob,.04,.28,.72,.36,'#258aa0');B(.67,1.06+bob,.04,.28,.72,.36,'#258aa0');B(-.72,.49+bob,.13,.30,.26,.32,'#194f70');B(.72,.49+bob,.13,.30,.26,.32,'#194f70');
+  B(-.3,.2+bob,.05,.30,.4,.34,'#1c5875');B(.3,.2+bob,.05,.30,.4,.34,'#1c5875');
+  B(-.28,2.0+bob,.04,.12,.29,.12,'#49e6d2');B(.28,2.0+bob,.04,.12,.29,.12,'#49e6d2');B(-.28,2.18+bob,.04,.20,.10,.16,'#ffc85c');B(.28,2.18+bob,.04,.20,.10,.16,'#ffc85c');
+  if(detail){B(-.58,1.84+bob,.08,.16,.16,.16,'#49e6d2');B(.58,1.84+bob,.08,.16,.16,.16,'#49e6d2');}
+ }
+}
+function sceneMatrices(renderer,mode){const w=renderer.canvas.width,h=renderer.canvas.height;if(mode==='battle'){const theta=Math.atan2(15,20),view=matLook([0,15,20],[0,0,0],[0,1,0]),projection=matOrtho(-9,9,9,-9,.1,80);return {pv:matMul(projection,view),theta}}const aspect=w/h,view=matLook([0,2.45,7.25],[0,1.15,0],[0,1,0]),projection=matPerspective(34*Math.PI/180,aspect,.1,50);return {pv:matMul(projection,view),theta:0}}
+function beginRender(R){const gl=R.gl;gl.viewport(0,0,R.canvas.width,R.canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(R.program)}
+function renderPreview(R,id,time=0){if(!R)return;beginRender(R);const {pv}=sceneMatrices(R,'preview'),b=brawlers.find(x=>x.id===id)||brawlers[0],yaw=Math.sin(time*.55)*.12,root=matMul(matT(0,Math.sin(time*2.4)*.035,0),matRY(yaw));R.pv=pv;drawCharacter(R,b,time,root,true,false)}
+function renderHeroLoop(t){heroClock=t/1000;if(t-heroLastFrame>32){if(heroRenderer&&$('lobby')?.classList.contains('active'))renderPreview(heroRenderer,brawlers[selected].id,heroClock);heroLastFrame=t}heroAnimId=requestAnimationFrame(renderHeroLoop)}
+function renderBattle3D(fighters,time){if(!battleRenderer)return;const now=performance.now();if(now-battleLastFrame<30)return;battleLastFrame=now;const R=battleRenderer,gl=R.gl;beginRender(R);const {pv,theta}=sceneMatrices(R,'battle');R.pv=pv;for(let i=0;i<fighters.length;i++){const f=fighters[i];if(!f.alive)continue;const wx=(f.x-450)*.02,wz=(f.y-450)*(.02/Math.sin(theta)),yaw=Math.atan2(Math.cos(f.angle||0),Math.sin(f.angle||0)/Math.sin(theta)),bob=Math.sin(time*3+i*.8)*.025,root=matMul(matT(wx,bob,wz),matMul(matRY(yaw),matS(.43)));drawCharacter(R,f.b,time+i*.27,root,false,f.flash>0)}}
+function portraitSrc(b){if(modelThumbs[b.id])return modelThumbs[b.id];const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><text x="128" y="184" font-size="150" text-anchor="middle">${b.emoji}</text></svg>`;return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
+function makeModelThumbnails(){if(!thumbRenderer)return;const temp=document.createElement('canvas');temp.width=256;temp.height=256;const ctx=temp.getContext('2d');for(const b of brawlers){renderPreview(thumbRenderer,b.id,0);ctx.clearRect(0,0,256,256);ctx.drawImage(thumbRenderer.canvas,0,0,256,256);modelThumbs[b.id]=temp.toDataURL('image/png')}}
+function setup3D(){try{$('hero3d').width=480;$('hero3d').height=390;heroRenderer=makeRenderer($('hero3d'));thumbRenderer=makeRenderer($('modelRenderBuffer'));battleRenderer=makeRenderer($('battle3d'));if(heroRenderer&&thumbRenderer&&battleRenderer){makeModelThumbnails();heroAnimId=requestAnimationFrame(renderHeroLoop);return true}}catch(err){console.warn('3D setup fallback:',err)}
+  $('hero3d').style.display='none';$('heroEmoji').innerHTML=characterArt(brawlers[selected]);$('battle3d').style.display='none';return false}
+function characterArt(b){const src=portraitSrc(b);return src?`<img class="brawlerArt" src="${src}" alt="${b.name} 3D character model">`:`<div class="brawlerFallback">${b.emoji}</div>`}
+function saveProfile(){try{Object.assign(profile,{selected,levels,pearls,strength,crystals,gearUnlocked,equippedGear,passXP,passTier,passOwned,claimed:[...claimed],quests:questProgress,questDone:[...questDone]});localStorage.setItem('tidePoolTussleProfile',JSON.stringify(profile))}catch(e){console.warn('Profile save failed',e)}}
+function showScreen(id){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));$(id).classList.add('active');if(id==='upgrade')renderUpgrade();if(id==='pass')renderPass();if(id==='collection')renderCollection();if(id==='select')renderSelection();if(id==='quests')renderQuests()}
+function renderWallet(){$('pearls').textContent=pearls;$('strength').textContent=strength;$('crystals').textContent=crystals;$('seashells').textContent=profile.seashells;$('totalClams').textContent=profile.totalClams;saveProfile()}
+function renderLobby(){let b=stats();$('heroEmoji').style.background='transparent';$('heroRarity').textContent=b.rarity.toUpperCase();$('heroName').textContent=b.name;$('heroClass').textContent=b.cls;$('heroDesc').textContent=b.desc;$('heroHp').textContent=b.hp;$('heroSpeed').textContent=b.speed<175?'Slow':b.speed>220?'Very Fast':'Normal';$('heroRange').textContent=b.range<220?'Short':b.range>330?'Long':'Medium';$('heroPower').textContent=levels[selected];$('miniHero').innerHTML=characterArt(b);$('miniHeroName').textContent=b.name;$('miniHeroLevel').textContent='Power '+levels[selected];$('slots').innerHTML=[0,1,2].map((n)=>`<div class="slot"><strong>${n===0?'⭐ You':`＋ Invite player ${n+1}`}</strong><span>${n===0?b.name+' · Power '+levels[selected]:'Open party slot'}</span></div>`).join('');$('partyCount').textContent='1';renderWallet();renderQuestPreview()}
+function renderSelection(){$('selectGrid').innerHTML=brawlers.map((b,i)=>`<div class="selectCard ${i===selected?'chosen':''}">${characterArt(b)}<h3>${b.name}</h3><div class="rarity">${b.rarity.toUpperCase()}</div><p class="tiny muted">${b.cls} · Power ${levels[i]}</p><p class="tiny">${b.desc}</p><button data-pick="${i}">${i===selected?'SELECTED':'SELECT BRAWLER'}</button></div>`).join('');document.querySelectorAll('[data-pick]').forEach(x=>x.onclick=()=>{selected=+x.dataset.pick;renderLobby();renderSelection();saveProfile();toast(brawlers[selected].name+' selected')})}
+const questDefs=[{id:'matches',name:'Warm-up rounds',desc:'Finish 3 Showdown matches.',goal:3,xp:120},{id:'kos',name:'Pool champion',desc:'Get 5 KOs across your matches.',goal:5,xp:150},{id:'survival',name:'Stay afloat',desc:'Survive for 180 seconds total.',goal:180,xp:130}];
+function questValue(q){return Math.min(q.goal,questProgress[q.id]||0)}
+function awardQuest(q){if(questDone.has(q.id))return;questDone.add(q.id);passXP+=q.xp;passTier=Math.min(30,1+Math.floor(passXP/100));toast(`Quest complete: +${q.xp} Tide Pass XP!`);saveProfile()}
+function addQuestProgress(id,amount){let q=questDefs.find(x=>x.id===id);if(!q||questDone.has(id))return;questProgress[id]=Math.min(q.goal,(questProgress[id]||0)+amount);if(questProgress[id]>=q.goal)awardQuest(q);else if(id!=='survival'||Math.floor(questProgress[id])%5===0)saveProfile()}
+function questMarkup(q){let v=questValue(q),done=questDone.has(q.id);return `<div class="quest ${done?'done':''}"><div class="questHead"><b>${q.name}</b><b>${done?'✓ DONE':`${Math.floor(v)}/${q.goal}`}</b></div><p class="tiny muted">${q.desc}</p><div class="bar"><i style="width:${v/q.goal*100}%"></i></div><small>Reward: ${q.xp} Tide Pass XP</small></div>`}
+function renderQuestPreview(){$('questLobby').innerHTML=questDefs.map(questMarkup).join('')}
+function renderQuests(){$('questList').innerHTML=questDefs.map(questMarkup).join('');$('questXPText').textContent=`${passXP} total XP · Tier ${passTier} of 30 · ${passXP%100}/100 XP toward next tier`;$('questXPBar').style.width=(passXP%100)+'%';renderQuestPreview();saveProfile()}
+function renderUpgrade(){
+let b=stats();$('upTitle').textContent='Upgrade '+b.name;$('upImage').src=portraitSrc(b);$('upImage').alt=b.name+' 3D model';$('upLevel').textContent='Power Level '+levels[selected]+' / 11';$('upBar').style.width=((levels[selected]-1)/10*100)+'%';$('upStats').textContent=`Health ${b.hp} · Attack damage ${b.damage} · Range ${b.range}`;
+let c=costs[levels[selected]-1];if(levels[selected]>=11){$('upCost').textContent='MAX POWER REACHED';$('upgradeBtn').disabled=true}else{$('upCost').textContent=`Cost: ${c.p} Pearls + ${c.s} Strength Tokens`;$('upgradeBtn').disabled=false}
+$('gearList').innerHTML=gearNames.map((n,i)=>`<div class="stat"><span>${i<gearUnlocked?'🔓':'🔒'} ${n}<br><small class="muted">${gearDesc[i]}</small></span><button class="small ${equippedGear===i?'':'dark'}" ${i>=gearUnlocked?'disabled':''} data-gear="${i}">${equippedGear===i?'Equipped':i<gearUnlocked?'Equip':'Locked'}</button></div>`).join('');
+document.querySelectorAll('[data-gear]').forEach(x=>x.onclick=()=>{equippedGear=+x.dataset.gear;renderUpgrade();saveProfile();toast('Gear equipped!')});renderWallet()
+}
+$('upgradeBtn').onclick=()=>{let c=costs[levels[selected]-1];if(levels[selected]>=11)return;if(pearls<c.p||strength<c.s){toast('Not enough Pearls and Strength Tokens.');return}pearls-=c.p;strength-=c.s;levels[selected]++;gearUnlocked=Math.min(8,1+Math.floor((levels.reduce((a,v)=>a+v,0)-brawlers.length)/2));renderUpgrade();renderLobby();saveProfile();toast('Power level upgraded!')};
+function renderCollection(){$('collectionList').innerHTML=brawlers.map((b,i)=>`<div class="card">${characterArt(b)}<b>${b.name}</b> <span class="rarity">${b.rarity}</span><p class="tiny muted">${b.cls} · Power ${levels[i]}</p><p class="tiny">${b.desc}</p><p class="tiny"><b>Attack:</b> ${b.attack} · <b>Super:</b> ${b.super}</p><p class="tiny"><b>Tide Trick:</b> ${b.gadget} · <b>Pearl Power:</b> ${b.pearl}</p><p class="tiny muted">${b.lore}</p><button class="small" data-select="${i}">Select</button></div>`).join('');document.querySelectorAll('[data-select]').forEach(x=>x.onclick=()=>{selected=+x.dataset.select;renderLobby();showScreen('lobby')})}
+function renderPass(){$('passProgress').textContent=`Tier ${passTier} / 30`;$('passBar').style.width=(passTier/30*100)+'%';$('passStatus').textContent=passOwned==='premium'?'Premium pass active · Battle-card titles unlocked':passOwned==='base'?'Base pass active':'No paid pass owned.';if($('passQuestSummary'))$('passQuestSummary').textContent=questDefs.map(q=>`${q.name}: ${questDone.has(q.id)?'Complete':questValue(q)+'/'+q.goal}`).join(' · ');$('passTiers').innerHTML=Array.from({length:30},(_,i)=>{let t=i+1,done=claimed.has(t),reward=t%5===0?'💎 25 Crystals':t%3===0?'🦪 35 Pearls':'💪 20 Strength Tokens';return `<div class="tier ${done?'claimed':''}"><b>TIER ${t}</b><p class="tiny">${reward}</p><small class="muted">Free track reward</small><br><button class="small" data-claim="${t}" ${done||t>passTier?'disabled':''}>${done?'Claimed':'Claim'}</button></div>`}).join('');document.querySelectorAll('[data-claim]').forEach(x=>x.onclick=()=>{let t=+x.dataset.claim;if(t>passTier||claimed.has(t))return;claimed.add(t);if(t%5===0)crystals+=25;else if(t%3===0)pearls+=35;else strength+=20;renderPass();renderWallet();saveProfile();toast('Pass reward claimed!')})}
+$('buyBase').onclick=()=>{if(passOwned!=='none'){toast('You already own a pass.');return}if(crystals<250){toast('You need 250 Crystals.');return}crystals-=250;passOwned='base';renderPass();renderWallet();saveProfile();toast('Base Tide Pass unlocked!')};
+$('buyPremium').onclick=()=>{if(passOwned==='premium'){toast('Premium already owned.');return}if(crystals<500){toast('You need 500 Crystals.');return}crystals-=500;passOwned='premium';renderPass();renderWallet();saveProfile();toast('Premium Tide Pass unlocked!')};
+$('play').onclick=()=>startMatch();$('passBtn').onclick=()=>showScreen('pass');$('collectionBtn').onclick=()=>showScreen('collection');$('chooseBrawler').onclick=()=>showScreen('select');$('questsBtn').onclick=()=>showScreen('quests');$('passQuestsBtn').onclick=()=>showScreen('quests');$('openUpgrade').onclick=$('upgradeFromHero').onclick=()=>showScreen('upgrade');
+document.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>showScreen(x.dataset.go));
+const spawnPoints=[[450,105],[650,145],[790,330],[760,620],[600,790],[300,790],[130,620],[110,330],[250,145],[450,450]];
+const obstacles=[[300,300,52],[600,300,48],[450,500,62],[280,650,43],[650,650,45]];
+function fighter(i,isPlayer=false){let bi=isPlayer?selected:(i-1)%brawlers.length,b=brawlers[bi],sp=spawnPoints[i],lv=isPlayer?levels[bi]:1,load=profile.loadouts[b.id]||{trick:0,pearl:0},relics=isPlayer?(profile.equippedRelics[b.id]||[0]):[];return {x:sp[0],y:sp[1],vx:0,vy:0,r:22,hp:b.hp+(lv-1)*150,max:b.hp+(lv-1)*150,bi,b,player:isPlayer,alive:true,cd:0,super:0,gadget:2,angle:0,botThink:Math.random()*2,gear:isPlayer?(relics[0]??-1):-1,relics,loadout:load,pearlEffect:(abilityKits[b.id]?.pearls?.[load.pearl||0]?.effect||''),skinHue:isPlayer?skinHueFor(b.id):0,flash:0,shieldTime:0,shieldFactor:1}}
+function startMatch(){
+matchNo++;let fighters=Array.from({length:10},(_,i)=>fighter(i,i===0));game={fighters,bullets:[],fx:[],time:0,ring:620,started:false,over:false,kos:0};showScreen('battle');$('end').classList.remove('show');$('intro').classList.add('show');
+$('battleCards').innerHTML=fighters.map((f,i)=>`<div class="battlecard"><div class="emoji">${characterArt(f.b)}</div><b>${f.player?'YOU':`BOT ${i}`}</b><small>${f.b.name}</small><small>Power ${f.player?levels[f.bi]:1}</small><small>${f.player&&passOwned==='premium'?'🌟 TIDEMASTER':''}</small></div>`).join('');
+let n=3;$('countdown').textContent=n;$('gameHealth').textContent='❤️ '+fighters[0].hp;$('gameAlive').textContent='Fighters: 10';$('gameSuper').textContent='SUPER 0%';
+let timer=setInterval(()=>{n--;$('countdown').textContent=n>0?n:'GO!';if(n<=0){clearInterval(timer);$('intro').classList.remove('show');game.started=true;last=performance.now();if(loopId)cancelAnimationFrame(loopId);loopId=requestAnimationFrame(tick)}},1000)
+}
+function move(f,dx,dy,dt){let l=Math.hypot(dx,dy)||1,spd=f.b.speed*((f.relics||[]).includes(0)?1.08:1)*(f.pearlEffect==='swift'?1.07:1);f.x=Math.max(25,Math.min(875,f.x+dx/l*spd*dt));f.y=Math.max(25,Math.min(875,f.y+dy/l*spd*dt));for(let [x,y,r] of obstacles){let d=Math.hypot(f.x-x,f.y-y);if(d<r+f.r){f.x=x+(f.x-x)/d*(r+f.r);f.y=y+(f.y-y)/d*(r+f.r)}}}
+function shoot(f,angle){let b=f.b,n=b.shots||1,spread=b.spread||0,speed=b.projectileSpeed||480,dmg=b.damage*(f.pearlEffect==='damage'?1.08:1),range=b.range*((f.pearlEffect==='range'?1.1:1)*((f.relics||[]).includes(3)?1.08:1));for(let i=0;i<n;i++){let a=angle+(i-(n-1)/2)*spread;game.bullets.push({x:f.x,y:f.y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life:range/speed,damage:dmg,owner:f})}f.cd=b.rate}
+function useSuper(f){
+if(f.super<100)return;f.super=0;const b=f.b,a=f.angle;
+const add=(angle,speed,damage,life,x=f.x,y=f.y)=>game.bullets.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life,damage,owner:f});
+if(b.superType==='dash'){
+ f.x=Math.max(25,Math.min(875,f.x+Math.cos(a)*125));f.y=Math.max(25,Math.min(875,f.y+Math.sin(a)*125));
+ for(let i=-1;i<=1;i++)add(a+i*.22,430,b.damage*.9,.55,f.x,f.y);
+}else if(b.superType==='slam'){
+ for(let i=0;i<12;i++)add(i*Math.PI/6,310,b.damage*1.5,.5);
+}else if(b.superType==='fan'){
+ for(let i=-3;i<=3;i++)add(a+i*.13,560,b.damage*.8,.72);
+}else if(b.superType==='blink'){
+ f.x=Math.max(25,Math.min(875,f.x+Math.cos(a)*145));f.y=Math.max(25,Math.min(875,f.y+Math.sin(a)*145));
+ for(let i=0;i<8;i++)add(i*Math.PI/4,360,b.damage*1.05,.48);
+}else if(b.superType==='tidal'){
+ for(let i=-2;i<=2;i++)add(a+i*.13,475,b.damage*1.35,.9);
+}else if(b.superType==='grid'){
+ for(let i=-3;i<=3;i++)add(a+i*.09,500,b.damage*1.15,.78);
+}else{for(let i=0;i<12;i++)add(i*Math.PI/6,390,b.damage*1.25,.65)}
+}
+function tick(t){if(!game||!game.started||game.over)return;let dt=Math.min(.04,(t-last)/1000);last=t;update(dt);draw();loopId=requestAnimationFrame(tick)}
+function update(dt){
+let g=game;g.time+=dt;if(g.fighters[0].alive)addQuestProgress('survival',dt);if(g.time>18)g.ring=Math.max(130,g.ring-8*dt);let me=g.fighters[0];
+g.fighters.forEach((f,i)=>{if(!f.alive)return;f.cd-=dt;f.flash-=dt;f.shieldTime=Math.max(0,(f.shieldTime||0)-dt);if((f.relics||[]).includes(2)&&f.hp<f.max&&f.cd<=0)f.hp=Math.min(f.max,f.hp+3*dt);if(i===0){let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);if(moveTouch){dx=(moveTouch.x-moveTouch.sx)/40;dy=(moveTouch.y-moveTouch.sy)/40}move(f,dx,dy,dt);if(aimTouch){if(Math.hypot(aimTouch.x-aimTouch.sx,aimTouch.y-aimTouch.sy)>12)f.angle=Math.atan2(aimTouch.y-f.y,aimTouch.x-f.x);shootIfHeld(f)}else{f.angle=Math.atan2(mouse.y-f.y,mouse.x-f.x);if(mouse.down)shootIfHeld(f)}}else{let targets=g.fighters.filter(o=>o!==f&&o.alive),target=targets.sort((a,b)=>Math.hypot(a.x-f.x,a.y-f.y)-Math.hypot(b.x-f.x,b.y-f.y))[0];if(target){let d=Math.hypot(target.x-f.x,target.y-f.y),a=Math.atan2(target.y-f.y,target.x-f.x);f.angle=a;if(d>f.b.range*.62)move(f,Math.cos(a),Math.sin(a),dt);else if(d<f.b.range*.3)move(f,-Math.cos(a),-Math.sin(a),dt);if(d<f.b.range&&f.cd<=0)shoot(f,a);if(f.super>=100&&d<Math.max(170,f.b.range*.8))useSuper(f)}}let d=Math.hypot(f.x-450,f.y-450);if(d>g.ring){f.hp-=220*dt;f.flash=.1} });
+g.bullets.forEach(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;for(let f of g.fighters){if(f!==b.owner&&f.alive&&Math.hypot(f.x-b.x,f.y-b.y)<f.r+8){b.life=0;let dmg=b.damage*(f.pearlEffect==='guard'?.90:1)*(f.shieldTime>0?f.shieldFactor:1)*((f.relics||[]).includes(5)?.92:1);f.hp-=dmg;f.flash=.15;b.owner.super=Math.min(100,b.owner.super+8);if(f.hp<=0){f.alive=false;if(b.owner===me)g.kos++}break}}});g.bullets=g.bullets.filter(b=>b.life>0);g.fx=g.fx.filter(x=>(x.life-=dt)>0);
+let alive=g.fighters.filter(f=>f.alive).length;$('gameHealth').textContent='❤️ '+Math.max(0,Math.ceil(me.hp));$('gameAlive').textContent='Fighters: '+alive+' · KOs: '+g.kos;$('gameSuper').textContent='SUPER '+Math.floor(me.super)+'%';
+if(!me.alive||alive===1){g.over=true;finishMatch(me.alive)}
+}
+function shootIfHeld(f){if(f.cd<=0)shoot(f,f.angle)}
+function draw(){
+let g=game,cv=$('game'),ctx=cv.getContext('2d');ctx.clearRect(0,0,900,900);let bg=ctx.createLinearGradient(0,0,900,900);bg.addColorStop(0,'#8bdac7');bg.addColorStop(1,'#238e9b');ctx.fillStyle=bg;ctx.fillRect(0,0,900,900);
+ctx.strokeStyle='#ffffff20';for(let i=0;i<900;i+=45){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,900);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(900,i);ctx.stroke()}
+obstacles.forEach(([x,y,r])=>{ctx.fillStyle='#496c70';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.fillStyle='#78999a';ctx.beginPath();ctx.arc(x-10,y-12,r*.65,0,7);ctx.fill()});
+ctx.fillStyle='#173b46';ctx.globalAlpha=.18;ctx.beginPath();ctx.rect(0,0,900,900);ctx.arc(450,450,g.ring,0,Math.PI*2);ctx.fill('evenodd');ctx.globalAlpha=1;ctx.strokeStyle='#f6e6a1';ctx.lineWidth=5;ctx.beginPath();ctx.arc(450,450,g.ring,0,7);ctx.stroke();
+g.bullets.forEach(b=>{ctx.fillStyle=b.owner.b.color;ctx.beginPath();ctx.arc(b.x,b.y,7,0,7);ctx.fill()});
+g.fighters.forEach(f=>{if(!f.alive)return;ctx.fillStyle='#063a4a55';ctx.beginPath();ctx.ellipse(f.x+2,f.y+10,24,10,0,0,Math.PI*2);ctx.fill();if(!battleRenderer){ctx.fillStyle=f.flash>0?'#ffffff':f.b.color;ctx.beginPath();ctx.arc(f.x,f.y,21,0,Math.PI*2);ctx.fill();ctx.font='24px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(f.b.emoji,f.x,f.y)}ctx.fillStyle='#073b4c';ctx.fillRect(f.x-24,f.y-37,48,6);ctx.fillStyle='#7cf0a0';ctx.fillRect(f.x-23,f.y-36,46*Math.max(0,f.hp/f.max),4);if(f.player){ctx.fillStyle='white';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText('YOU',f.x,f.y-44)}});
+renderBattle3D(g.fighters,g.time);
+}
+function finishMatch(won){let g=game;addQuestProgress('matches',1);addQuestProgress('kos',g.kos);$('endTitle').textContent=won?'SHOWDOWN CHAMPION!':'WASHED OUT';$('endText').textContent=`Match complete. No automatic currency or XP rewards. Quest progress updated: ${g.kos} KOs this match.`;renderQuests();renderPass();renderWallet();$('end').classList.add('show')}
+$('again').onclick=()=>startMatch();$('returnLobby').onclick=()=>{game=null;if(loopId)cancelAnimationFrame(loopId);showScreen('lobby');renderLobby()};
+window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' '&&game?.started){e.preventDefault();useSuper(game.fighters[0])}if(e.key.toLowerCase()==='e'&&game?.started)activateTideTrick(game.fighters[0]);});
+window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+window.addEventListener('blur',()=>{keys={};mouse.down=false});
+const cv=$('game');$('battle3d').width=900;$('battle3d').height=900;function pointer(e){let r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*900/r.width,y:(e.clientY-r.top)*900/r.height}}
+cv.onpointerdown=e=>{if(!game?.started)return;let p=pointer(e);cv.setPointerCapture(e.pointerId);if(e.pointerType==='mouse'){mouse={...p,down:true};return}let s={...p,sx:p.x,sy:p.y,id:e.pointerId};if(p.x<450)moveTouch=s;else aimTouch=s};
+cv.onpointermove=e=>{let p=pointer(e);if(e.pointerType==='mouse')Object.assign(mouse,p);for(let s of [moveTouch,aimTouch])if(s&&s.id===e.pointerId)Object.assign(s,p)};
+cv.onpointerup=cv.onpointercancel=e=>{if(e.pointerType==='mouse')mouse.down=false;if(moveTouch?.id===e.pointerId)moveTouch=null;if(aimTouch?.id===e.pointerId)aimTouch=null};
+
+// ====================== TIDE POOL TUSSLE: FULL PROGRESSION LAYER ======================
+function escapeHtml(value){return String(value??'').replace(/[&<>\"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch]))}
+function ensureLoadout(id){if(!profile.loadouts[id])profile.loadouts[id]={trick:0,pearl:0};return profile.loadouts[id]}
+function skinList(id){return skinThemes[id]||[{id:'default',name:'Default',rarity:'Default',hue:0,cost:0}]}
+function currentSkin(id){const key=profile.equippedSkins[id]||'default';return skinList(id).find(s=>s.id===key)||skinList(id)[0]}
+function skinHueFor(id){return Number(currentSkin(id).hue)||0}
+function brawlerOwned(id){return profile.ownedBrawlers.includes(id)}
+function nextPrestigeGoal(id){const p=profile.prestige[id]||0;return Math.max(500,1000-p*100)}
+function addTitle(title){if(title&&!profile.earnedTitles.includes(title))profile.earnedTitles.push(title)}
+function grantReward(type,amount){if(type==='pearls')pearls+=Number(amount)||0;else if(type==='strength')strength+=Number(amount)||0;else if(type==='crystals')crystals+=Number(amount)||0;else if(type==='seashells')profile.seashells+=Number(amount)||0;else if(type==='title')addTitle(String(amount))}
+function activateTideTrick(f){if(!f||!f.alive||f.gadget<=0)return;const kit=abilityKits[f.b.id],load=f.loadout||ensureLoadout(f.b.id),trick=kit.tricks[load.trick||0];f.gadget--;const a=f.angle;
+ if(trick.action==='dash'){f.x=Math.max(25,Math.min(875,f.x+Math.cos(a)*125));f.y=Math.max(25,Math.min(875,f.y+Math.sin(a)*125));f.shieldTime=0.45;f.shieldFactor=.65}
+ else if(trick.action==='shield'){f.shieldTime=2.8;f.shieldFactor=.52}
+ else if(trick.action==='shieldheal'){f.hp=Math.min(f.max,f.hp+f.max*.18);f.shieldTime=2.4;f.shieldFactor=.55}
+ else if(trick.action==='slam'){for(let i=0;i<10;i++){let q=i*Math.PI/5;game.bullets.push({x:f.x,y:f.y,vx:Math.cos(q)*280,vy:Math.sin(q)*280,life:.42,damage:f.b.damage*.72,owner:f})}}
+ else if(trick.action==='burst'){for(let i=-3;i<=3;i++){let q=a+i*.18;game.bullets.push({x:f.x,y:f.y,vx:Math.cos(q)*500,vy:Math.sin(q)*500,life:.65,damage:f.b.damage*.62,owner:f})}}
+ toast(trick.name+' activated!');}
+function renderAbilityChoices(){const b=brawlers[selected],load=ensureLoadout(b.id),kit=abilityKits[b.id];$('abilityChoices').innerHTML=`<div><h4>Tide Tricks</h4>${kit.tricks.map((x,i)=>`<div class="choiceBtn ${load.trick===i?'selected':''}"><b>${x.name}</b><p class="tiny muted">${x.desc}</p><button class="small ${load.trick===i?'':'dark'}" data-trick="${i}">${load.trick===i?'Equipped':'Equip Trick'}</button></div>`).join('')}</div><div><h4>Pearl Powers</h4>${kit.pearls.map((x,i)=>`<div class="choiceBtn ${load.pearl===i?'selected':''}"><b>${x.name}</b><p class="tiny muted">${x.desc}</p><button class="small ${load.pearl===i?'':'dark'}" data-pearl="${i}">${load.pearl===i?'Equipped':'Equip Power'}</button></div>`).join('')}</div>`;
+ document.querySelectorAll('[data-trick]').forEach(x=>x.onclick=()=>{load.trick=Number(x.dataset.trick);saveProfile();renderAbilityChoices();toast('Tide Trick equipped')});document.querySelectorAll('[data-pearl]').forEach(x=>x.onclick=()=>{load.pearl=Number(x.dataset.pearl);saveProfile();renderAbilityChoices();toast('Pearl Power equipped')});}
+function renderRelics(){const owned=profile.unlockedRelics,b=brawlers[selected],equipped=profile.equippedRelics[b.id]||[0];$('gearList').innerHTML=gearNames.map((n,i)=>{const have=owned.includes(i),on=equipped.includes(i);return `<div class="stat"><span>${have?'🔓':'🔒'} ${n}<br><small class="muted">${gearDesc[i]}</small></span><button class="small ${on?'':'dark'}" data-relic="${i}" ${!have?'':' '}>${on?'Equipped':have?'Equip':'Unlock · '+(100+i*50)+'🦪'}</button></div>`}).join('');document.querySelectorAll('[data-relic]').forEach(x=>x.onclick=()=>{const id=Number(x.dataset.relic),arr=profile.equippedRelics[b.id]||[0];if(!profile.unlockedRelics.includes(id)){const cost=100+id*50;if(pearls<cost){toast('Not enough Pearls to unlock this Reef Relic.');return}pearls-=cost;profile.unlockedRelics.push(id);toast(gearNames[id]+' unlocked!')}else if(arr.includes(id)){profile.equippedRelics[b.id]=arr.filter(v=>v!==id);if(profile.equippedRelics[b.id].length===0)profile.equippedRelics[b.id]=[0];toast('Reef Relic unequipped')}else{profile.equippedRelics[b.id]=[...arr,id].slice(-2);toast('Reef Relic equipped')}saveProfile();renderRelics();renderWallet()})}
+function renderPrestige(){const b=brawlers[selected],id=b.id,p=profile.prestige[id]||0,clams=profile.brawlerClams[id]||0,goal=nextPrestigeGoal(id),currentTitles=prestigeTitleNames[id].slice(0,Math.min(p,5)),nextTitle=prestigeTitleFor(id,p);$('prestigePanel').innerHTML=`<div class="stat"><span>${b.name} Clams</span><b>${clams} / ${goal}</b></div><div class="bar"><i style="width:${Math.min(100,clams/goal*100)}%"></i></div><p class="tiny muted">Earn Clams by playing this brawler. Each Prestige resets this brawler’s Clams, makes future Clams harder to earn, and lowers the next requirement.</p><div class="prestigeTitleCard"><div class="rarity">SIGNATURE TITLE</div><h3>${p>0?escapeHtml(currentTitles[currentTitles.length-1]):'No title earned yet'}</h3><p class="tiny muted">${p>0?'Your latest title for '+escapeHtml(b.name):'Reach Prestige 1 to earn this brawler’s first unique title.'}</p></div><p class="tiny"><b>Current Prestige:</b> ${p} / 5 title milestones</p><p class="tiny"><b>Next title:</b> ${nextTitle?`Prestige ${p+1} · ${escapeHtml(nextTitle)}`:'All five signature titles earned!'}</p>${currentTitles.length?`<p class="tiny muted">Titles earned: ${currentTitles.map(escapeHtml).join(' · ')}</p>`:''}<button id="prestigeBtn" ${clams<goal?'disabled':''}>PRESTIGE THIS BRAWLER</button>`;$('prestigeBtn').onclick=()=>doPrestige(id)}
+function doPrestige(id){const goal=nextPrestigeGoal(id),p=profile.prestige[id]||0;if((profile.brawlerClams[id]||0)<goal)return;profile.brawlerClams[id]=0;profile.prestige[id]=p+1;const earnedTitle=prestigeTitleFor(id,p);if(earnedTitle)addTitle(earnedTitle);grantReward('crystals',20+(p*10));saveProfile();renderPrestige();renderWallet();renderProfile();renderAchievements();toast(earnedTitle?'Prestige '+(p+1)+' reached! Title earned: '+earnedTitle:'Prestige '+(p+1)+' reached!')}
+function roadCost(){return 100}
+function renderCharacterRoad(){ $('roadShells').textContent=profile.seashells;const locked=brawlers.filter(b=>!brawlerOwned(b.id));$('characterRoadList').innerHTML=locked.length?locked.map(b=>{const n=profile.roadProgress[b.id]||0,frags=bioFragments[b.id],complete=n>=frags.length;return `<div class="featureCard lockedCard"><div class="mysteryGlyph">${complete?'✨':'?'}</div><div class="rarity">IDENTITY HIDDEN</div><h3>Unknown Reef Resident</h3><p class="tiny muted">Biography fragments discovered: ${n}/${frags.length}</p>${frags.slice(0,n).map((s,i)=>`<p class="tiny">${i+1}. ${s}</p>`).join('')}<div class="bar"><i style="width:${n/frags.length*100}%"></i></div><p class="tiny muted">Each fragment costs ${roadCost()} Seashells. The brawler’s name, appearance, and rarity stay hidden until the biography is complete.</p><button class="small" data-fragment="${b.id}" ${complete||profile.seashells<roadCost()?'disabled':''}>${complete?'Biography complete':'Reveal next fragment · '+roadCost()+' 🐚'}</button></div>`}).join(''):'<div class="featureCard"><h3>All current brawlers discovered!</h3><p class="tiny muted">More Character Road mysteries can be added with future roster updates.</p></div>';
+ document.querySelectorAll('[data-fragment]').forEach(x=>x.onclick=()=>{const id=x.dataset.fragment;let n=profile.roadProgress[id]||0,frags=bioFragments[id];if(n>=frags.length||profile.seashells<roadCost())return;profile.seashells-=roadCost();n++;profile.roadProgress[id]=n;if(n>=frags.length){profile.ownedBrawlers.push(id);profile.stats.unlocks=profile.ownedBrawlers.length;toast('A new brawler has been discovered! '+brawlers.find(b=>b.id===id).name+' · '+brawlers.find(b=>b.id===id).rarity)}else toast('Biography fragment revealed!');saveProfile();renderCharacterRoad();renderWallet();renderCollection();renderAchievements()})}
+function renderClamRoad(){const max=clamMilestones[clamMilestones.length-1].at;$('clamRoadTotal').textContent=profile.totalClams;$('clamRoadBar').style.width=Math.min(100,profile.totalClams/max*100)+'%';$('clamRoadList').innerHTML=clamMilestones.map((m,i)=>{const claim=profile.clamClaims.includes(i),ready=profile.totalClams>=m.at;return `<div class="featureCard ${claim?'claimed':''}"><div class="rarity">MILESTONE · ${m.at} CLAMS</div><h3>${m.label}</h3><p>${m.reward}</p><button class="small" data-clam-claim="${i}" ${claim||!ready?'disabled':''}>${claim?'Claimed':ready?'Claim reward':'Locked'}</button></div>`}).join('');document.querySelectorAll('[data-clam-claim]').forEach(x=>x.onclick=()=>{const i=Number(x.dataset.clamClaim),m=clamMilestones[i];if(profile.totalClams<m.at||profile.clamClaims.includes(i))return;profile.clamClaims.push(i);grantReward(m.type,m.amount);saveProfile();renderClamRoad();renderWallet();toast(m.label+' claimed!')})}
+function renderSkins(){const ids=profile.ownedBrawlers; $('skinCollectionList').innerHTML=ids.map(id=>{const b=brawlers.find(x=>x.id===id);return skinList(id).map(s=>{const owns=(profile.ownedSkins[id]||['default']).includes(s.id),equipped=(profile.equippedSkins[id]||'default')===s.id;return `<div class="featureCard"><div class="skinPreview" style="filter:hue-rotate(${s.hue-skinHueFor(id)}deg)"><img class="brawlerArt" src="${portraitSrc(b)}" alt="${b.name} skin preview"></div><h3>${b.name} · ${s.name}</h3><span class="rarity">${s.rarity.toUpperCase()}</span><p class="tiny muted">${s.id==='default'?'Original character look.':s.effect?'Includes a special animated 3D aura effect.':'A new color treatment for this brawler’s 3D model.'}</p><p class="tiny">${s.cost?`Cost: ${s.cost} Pearls`:'Free default skin'}</p><button class="small" data-skin="${id}|${s.id}" ${equipped?'disabled':''}>${equipped?'Equipped':owns?'Equip':'Unlock skin'}</button></div>`}).join('')}).join('')||'<p class="muted">Unlock more brawlers to expand your skin collection.</p>';
+ document.querySelectorAll('[data-skin]').forEach(x=>x.onclick=()=>{const [id,key]=x.dataset.skin.split('|'),s=skinList(id).find(v=>v.id===key);if(!profile.ownedSkins[id].includes(key)){if(pearls<s.cost){toast('Not enough Pearls for this skin.');return}pearls-=s.cost;profile.ownedSkins[id].push(key)}profile.equippedSkins[id]=key;saveProfile();makeModelThumbnails();renderSkins();renderWallet();renderLobby();toast(s.name+' equipped!')})}
+function achievementValue(stat){if(stat==='matches'||stat==='wins'||stat==='kos'||stat==='unlocks'||stat==='clams')return Number(profile.stats[stat]??(stat==='unlocks'?profile.ownedBrawlers.length:stat==='clams'?profile.totalClams:0));if(stat==='prestige')return Math.max(0,...Object.values(profile.prestige));if(stat==='loadouts')return profile.ownedBrawlers.filter(id=>profile.loadouts[id]&&abilityKits[id].tricks[profile.loadouts[id].trick]&&abilityKits[id].pearls[profile.loadouts[id].pearl]).length;if(stat==='skins')return Object.values(profile.ownedSkins).reduce((n,a)=>n+a.filter(x=>x!=='default').length,0);return 0}
+function renderAchievements(){$('achievementList').innerHTML=achievementDefs.map(a=>{const v=Math.min(a.goal,achievementValue(a.stat)),claimed=profile.achievementClaims.includes(a.id),ready=v>=a.goal;return `<div class="featureCard ${claimed?'claimed':''}"><h3>${a.name}</h3><p class="tiny muted">${a.desc}</p><div class="stat"><span>Progress</span><b>${v}/${a.goal}</b></div><div class="bar"><i style="width:${v/a.goal*100}%"></i></div><p class="tiny">Reward: ${a.reward}</p><button class="small" data-achieve="${a.id}" ${claimed||!ready?'disabled':''}>${claimed?'Claimed':ready?'Claim reward':'In progress'}</button></div>`}).join('');document.querySelectorAll('[data-achieve]').forEach(x=>x.onclick=()=>{const a=achievementDefs.find(v=>v.id===x.dataset.achieve);if(!a||profile.achievementClaims.includes(a.id)||achievementValue(a.stat)<a.goal)return;profile.achievementClaims.push(a.id);grantReward(a.type,a.amount);saveProfile();renderAchievements();renderWallet();renderProfile();toast('Achievement reward claimed!')})}
+function renderProfile(){const bc=profile.battleCard;$('usernameInput').value=profile.username;$('titleSelect').innerHTML=[...new Set([...profile.earnedTitles,'New Wave'])].map(t=>`<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');$('titleSelect').value=bc.title;$('frameSelect').value=bc.frame;$('backgroundSelect').value=bc.background;$('battleCardPreview').className='battleCardPreview frame-'+bc.frame+' bg-'+bc.background;$('battleCardPortrait').innerHTML=characterArt(brawlers[selected]);$('battleCardName').textContent=profile.username;$('battleCardTitle').textContent=bc.title;$('battleCardStats').textContent=`${profile.stats.wins} wins · ${profile.totalClams} Clams · ${profile.ownedBrawlers.length} brawlers`;$('profileStats').innerHTML=`<div class="stat"><span>Matches</span><b>${profile.stats.matches}</b></div><div class="stat"><span>Wins</span><b>${profile.stats.wins}</b></div><div class="stat"><span>KOs</span><b>${profile.stats.kos}</b></div><div class="stat"><span>Brawlers unlocked</span><b>${profile.ownedBrawlers.length}/${brawlers.length}</b></div><div class="stat"><span>Lifetime Clams</span><b>${profile.totalClams}</b></div>`;$('earnedTitles').textContent=profile.earnedTitles.join(' · ')||'No titles earned yet.'}
+function renderSocial(){$('friendList').innerHTML=profile.friends.length?profile.friends.map((n,i)=>`<div class="stat"><span>👤 ${escapeHtml(n)}</span><span><button class="small dark" data-remove-friend="${i}">Remove</button> ${profile.tribe&&!profile.tribe.members.includes(n)?`<button class="small" data-tribe-add="${i}">Invite to Tribe</button>`:''}</span></div>`).join(''):'<p class="tiny muted">No friends added yet.</p>';$('tribeStatus').innerHTML=profile.tribe?`<div class="featureCard"><b>${escapeHtml(profile.tribe.name)}</b><p class="tiny">Tag: #${escapeHtml(profile.tribe.tag)}</p><p class="tiny muted">Local tribe · ${profile.tribe.members.length} saved member(s)</p><p class="tiny">${profile.tribe.members.map(escapeHtml).join(' · ')}</p></div>`:'<p class="tiny muted">You are not in a tribe.</p>';document.querySelectorAll('[data-remove-friend]').forEach(x=>x.onclick=()=>{const name=profile.friends[Number(x.dataset.removeFriend)];profile.friends.splice(Number(x.dataset.removeFriend),1);if(profile.tribe)profile.tribe.members=profile.tribe.members.filter(n=>n!==name);saveProfile();renderSocial()});document.querySelectorAll('[data-tribe-add]').forEach(x=>x.onclick=()=>{if(!profile.tribe)return;const name=profile.friends[Number(x.dataset.tribeAdd)];if(name&&!profile.tribe.members.includes(name)){profile.tribe.members.push(name);saveProfile();renderSocial();toast(name+' added to the local tribe roster.')}})}
+function saveProfileEdits(){const name=$('usernameInput').value.trim();if(name.length<3){toast('Username must be at least 3 characters.');return}profile.username=name;profile.battleCard={title:$('titleSelect').value,frame:$('frameSelect').value,background:$('backgroundSelect').value};saveProfile();renderProfile();renderSocial();renderLobby();toast('Profile saved!')}
+function renderSelection(){const owned=brawlers.filter(b=>brawlerOwned(b.id));$('selectGrid').innerHTML=owned.map(b=>{const i=brawlers.indexOf(b);return `<div class="selectCard ${i===selected?'chosen':''}">${characterArt(b)}<h3>${b.name}</h3><div class="rarity">${b.rarity.toUpperCase()}</div><p class="tiny muted">${b.cls} · Power ${levels[i]}</p><p class="tiny">${b.desc}</p><button data-pick="${i}">${i===selected?'SELECTED':'SELECT BRAWLER'}</button></div>`}).join('');document.querySelectorAll('[data-pick]').forEach(x=>x.onclick=()=>{selected=+x.dataset.pick;renderLobby();renderSelection();saveProfile();toast(brawlers[selected].name+' selected')})}
+function renderCollection(){const unlocked=brawlers.filter(b=>brawlerOwned(b.id)).map(b=>{const i=brawlers.indexOf(b);return `<div class="card">${characterArt(b)}<b>${b.name}</b> <span class="rarity">${b.rarity}</span><p class="tiny muted">${b.cls} · Power ${levels[i]} · Prestige ${profile.prestige[b.id]||0}</p><p class="tiny">${b.desc}</p><p class="tiny"><b>Attack:</b> ${b.attack} · <b>Super:</b> ${b.super}</p><p class="tiny"><b>Tide Tricks:</b> ${abilityKits[b.id].tricks.map(x=>x.name).join(' / ')} · <b>Pearl Powers:</b> ${abilityKits[b.id].pearls.map(x=>x.name).join(' / ')}</p><p class="tiny muted">${b.lore}</p><button class="small" data-select="${i}">Select</button></div>`}).join('');const locked=brawlers.filter(b=>!brawlerOwned(b.id)).map(()=>`<div class="card"><div class="mysteryGlyph">?</div><b>Unknown Reef Resident</b><p class="tiny muted">Discover this brawler on the Character Road.</p><button class="dark small" data-open-road>OPEN CHARACTER ROAD</button></div>`).join('');$('collectionList').innerHTML=unlocked+locked;document.querySelectorAll('[data-select]').forEach(x=>x.onclick=()=>{selected=+x.dataset.select;renderLobby();showScreen('lobby')});document.querySelectorAll('[data-open-road]').forEach(x=>x.onclick=()=>showScreen('characterRoad'))}
+function showScreen(id){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));$(id).classList.add('active');if(id==='upgrade'){renderUpgrade();renderAbilityChoices();renderRelics();renderPrestige()}if(id==='pass')renderPass();if(id==='collection')renderCollection();if(id==='select')renderSelection();if(id==='quests')renderQuests();if(id==='characterRoad')renderCharacterRoad();if(id==='clamRoad')renderClamRoad();if(id==='skins')renderSkins();if(id==='achievements')renderAchievements();if(id==='profile')renderProfile();if(id==='social')renderSocial()}
+const legacyRenderUpgrade=renderUpgrade;renderUpgrade=function(){legacyRenderUpgrade();renderAbilityChoices();renderRelics();renderPrestige()};
+// Apply equipped skin hue to the 3D material colors, without baking poster art into models.
+function rotateHueRgb(rgb,degrees){if(!degrees)return rgb;let [r,g,b]=rgb,max=Math.max(r,g,b),min=Math.min(r,g,b),h=0,s=0,l=(max+min)/2;if(max!==min){const d=max-min;s=l>.5?d/(2-max-min):d/(max+min);switch(max){case r:h=(g-b)/d+(g<b?6:0);break;case g:h=(b-r)/d+2;break;default:h=(r-g)/d+4;break}h/=6}h=(h+degrees/360)%1;const hue2rgb=(p,q,t)=>{if(t<0)t+=1;if(t>1)t-=1;if(t<1/6)return p+(q-p)*6*t;if(t<1/2)return q;if(t<2/3)return p+(q-p)*(2/3-t)*6;return p};if(!s)return [l,l,l];const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;return [hue2rgb(p,q,h+1/3),hue2rgb(p,q,h),hue2rgb(p,q,h-1/3)]}
+const oldDrawMesh=drawMesh;drawMesh=function(R,mesh,model,pv,color){const gl=R.gl,l=R.loc;gl.bindBuffer(gl.ARRAY_BUFFER,mesh.pb);gl.enableVertexAttribArray(l.p);gl.vertexAttribPointer(l.p,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,mesh.nb);gl.enableVertexAttribArray(l.n);gl.vertexAttribPointer(l.n,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,mesh.ib);const mvp=matMul(pv,model);gl.uniformMatrix4fv(l.mvp,false,new Float32Array(mvp));gl.uniformMatrix4fv(l.model,false,new Float32Array(model));gl.uniform3fv(l.color,new Float32Array(rotateHueRgb(hexRgb(color),R.hueShift||0)));gl.drawElements(gl.TRIANGLES,mesh.count,gl.UNSIGNED_SHORT,0)};
+function drawSkinEffect(R,id,time,root){const skin=currentSkin(id);if(!skin.effect)return;const color=skin.effectColor||'#9ff8ed';partTorus(R,R.pv,root,0,1.34,-.12,.82,.035,color,[Math.PI/2,0,time*.5]);for(let k=0;k<4;k++){const a=time*.7+k*Math.PI/2,x=Math.cos(a)*.76,y=1.55+Math.sin(a*1.4)*.11,z=Math.sin(a)*.28;partStar(R,R.pv,root,x,y,z,.105,color,[0,0,a])}if(skin.effect==='digital'){for(let k=0;k<4;k++){const a=time*.45+k*Math.PI/2;partBox(R,R.pv,root,Math.cos(a)*.9,1.15,Math.sin(a)*.38,.10,.10,.10,color,[0,a,0])}}}
+renderPreview=function(R,id,time=0){if(!R)return;beginRender(R);const {pv}=sceneMatrices(R,'preview'),base=brawlers.find(x=>x.id===id)||brawlers[0],b={...base,skinHue:skinHueFor(base.id)},yaw=Math.sin(time*.55)*.12,root=matMul(matT(0,Math.sin(time*2.4)*.035,0),matRY(yaw));R.pv=pv;R.hueShift=b.skinHue;drawCharacter(R,b,time,root,true,false);R.hueShift=0;drawSkinEffect(R,id,time,root)};
+renderBattle3D=function(fighters,time){if(!battleRenderer)return;const now=performance.now();if(now-battleLastFrame<30)return;battleLastFrame=now;const R=battleRenderer,gl=R.gl;beginRender(R);const {pv,theta}=sceneMatrices(R,'battle');R.pv=pv;for(let i=0;i<fighters.length;i++){const f=fighters[i];if(!f.alive)continue;const wx=(f.x-450)*.02,wz=(f.y-450)*(.02/Math.sin(theta)),yaw=Math.atan2(Math.cos(f.angle||0),Math.sin(f.angle||0)/Math.sin(theta)),bob=Math.sin(time*3+i*.8)*.025,b={...f.b,skinHue:f.player?skinHueFor(f.b.id):0},root=matMul(matT(wx,bob,wz),matMul(matRY(yaw),matS(.43)));R.hueShift=b.skinHue;drawCharacter(R,b,time+i*.27,root,false,f.flash>0);R.hueShift=0;if(f.player)drawSkinEffect(R,f.b.id,time+i*.27,root)}R.hueShift=0};
+characterArt=function(b){const src=portraitSrc(b);return src?`<img class="brawlerArt" src="${src}" alt="${b.name} 3D character model">`:`<div class="brawlerFallback">${b.emoji}</div>`};
+// Wrap the existing lobby and quest renderers with the new wallet/progression data.
+const legacyRenderLobby=renderLobby;renderLobby=function(){legacyRenderLobby();renderWallet();renderDaily()};
+// Update battle-card information and add progression rewards at match end.
+const legacyFinishMatch=finishMatch;finishMatch=function(won){const g=game,player=g?.fighters?.[0];if(player){const id=player.b.id,p=profile.prestige[id]||0,earned=Math.max(2,10-p*2)+g.kos*2+(won?5:0);profile.brawlerClams[id]=(profile.brawlerClams[id]||0)+earned;profile.totalClams+=earned;profile.seashells+=35+g.kos*5+(won?15:0);pearls+=Math.round((10+g.kos*3+(won?10:0))*((profile.equippedRelics[player.b.id]||[]).includes(6)?1.2:1));strength+=5+g.kos*2;profile.stats.matches++;profile.stats.kos+=g.kos;if(won)profile.stats.wins++;ensureDaily();profile.dailyWins.wins=(profile.dailyWins.wins||0)+ (won?1:0);profile.stats.unlocks=profile.ownedBrawlers.length;}legacyFinishMatch(won);$('endText').textContent=`Match complete! You earned ${player?Math.max(2,10-(profile.prestige[player.b.id]||0)*2)+g.kos*2+(won?5:0):0} Clams for ${player?.b.name||'your brawler'}, Seashells, Pearls, and Strength Tokens. Your brawler’s Prestige progress and Achievement Book were updated.`;renderWallet();saveProfile();renderAchievements();renderDaily();renderClamRoad();renderPrestige();};
+// Bots may use the full roster; player unlock requirements remain enforced by player-facing selection and Character Road.
+// Battle cards show the profile identity/title while still displaying each fighter's own character.
+const legacyStartMatch=startMatch;startMatch=function(){legacyStartMatch();const playerCard=$('battleCards')?.firstElementChild;if(playerCard){const label=playerCard.querySelector('b');if(label)label.textContent=profile.username;const title=document.createElement('small');title.textContent=profile.battleCard.title;playerCard.appendChild(title);playerCard.classList.add('profileBattleCard');playerCard.style.borderColor=profile.battleCard.frame==='coral'?'#ff8b91':profile.battleCard.frame==='pearl'?'#f3e8ff':profile.battleCard.frame==='abyss'?'#8a80e5':'#65c7c4';playerCard.style.background=profile.battleCard.background==='deep'?'linear-gradient(145deg,#16183c,#042e42)':profile.battleCard.background==='sunset'?'linear-gradient(145deg,#9a526b,#164e66)':profile.battleCard.background==='arcade'?'linear-gradient(145deg,#113b74,#175f68)':'linear-gradient(145deg,#12687a,#07394b)'}};
+// Daily victory rewards: claim each milestone once per local calendar day.
+function todayKey(){const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`}
+function ensureDaily(){const today=todayKey();if(profile.dailyWins.date!==today)profile.dailyWins={date:today,wins:0,claims:[]}}
+const dailyRewards=[{wins:1,label:'First Victory',reward:'50 Pearls',type:'pearls',amount:50},{wins:2,label:'Two Wins',reward:'75 Seashells',type:'seashells',amount:75},{wins:3,label:'Daily Champion',reward:'40 Strength Tokens',type:'strength',amount:40}];
+function claimDailyRewards(){ensureDaily();return dailyRewards.map((d,i)=>{const got=profile.dailyWins.claims.includes(i),ready=profile.dailyWins.wins>=d.wins;return `<div class="stat"><span>${d.label} · ${d.reward}</span><button class="small" data-daily="${i}" ${got||!ready?'disabled':''}>${got?'Claimed':ready?'Claim':'Locked'}</button></div>`}).join('')}
+function renderDaily(){ensureDaily();const el=$('dailyWinList');if(el){el.innerHTML=`<p class="tiny muted">Today’s wins: ${profile.dailyWins.wins}/3</p>${claimDailyRewards()}`;el.querySelectorAll('[data-daily]').forEach(x=>x.onclick=()=>{const i=Number(x.dataset.daily),d=dailyRewards[i];if(profile.dailyWins.wins<d.wins||profile.dailyWins.claims.includes(i))return;profile.dailyWins.claims.push(i);grantReward(d.type,d.amount);saveProfile();renderDaily();renderWallet();toast(d.label+' reward claimed!')})}}
+// Button wiring for all newly introduced pages and profile/social actions.
+document.querySelectorAll('[data-hub]').forEach(x=>x.onclick=()=>showScreen(x.dataset.hub));
+$('saveProfileBtn').onclick=saveProfileEdits;
+$('addFriendBtn').onclick=()=>{const n=$('friendInput').value.trim();if(n.length<3){toast('Enter a username with at least 3 characters.');return}if(n.toLowerCase()===profile.username.toLowerCase()){toast('You cannot add yourself.');return}if(profile.friends.some(x=>x.toLowerCase()===n.toLowerCase())){toast('That friend is already on your list.');return}profile.friends.push(n);$('friendInput').value='';saveProfile();renderSocial();toast(n+' added to your local friends list.')};
+$('createTribeBtn').onclick=()=>{const name=$('tribeNameInput').value.trim(),tag=$('tribeTagInput').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);if(name.length<3||tag.length<2){toast('Enter a tribe name and a tag of at least 2 characters.');return}profile.tribe={name,tag,members:[profile.username],role:'Leader'};saveProfile();renderSocial();toast('Local tribe created!')};
+$('joinTribeBtn').onclick=()=>{const tag=$('tribeTagInput').value.trim().replace(/^#/,'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);if(tag.length<2){toast('Enter a tribe tag to save.');return}profile.tribe={name:$('tribeNameInput').value.trim()||'Community Tribe',tag,members:[profile.username],role:'Member',localPlaceholder:true};saveProfile();renderSocial();toast('Tribe tag saved locally. Live online joining is not connected yet.')};
+$('leaveTribeBtn').onclick=()=>{profile.tribe=null;saveProfile();renderSocial();toast('You left your saved tribe.')};
+// Profile statistics are made immediately available for a new account.
+profile.stats.unlocks=profile.ownedBrawlers.length;
+// A compact daily-win panel sits alongside the existing lobby quest board.
+const dailyPanel=document.createElement('div');dailyPanel.className='card';dailyPanel.innerHTML='<b>DAILY WINS</b><div id="dailyWinList"></div>';const questPanel=$('questLobby')?.parentElement;if(questPanel)questPanel.after(dailyPanel);
+const baseAddQuestProgress=addQuestProgress;addQuestProgress=function(id,amount){baseAddQuestProgress(id,amount);if(id==='matches'||id==='kos')renderAchievements()};
+const oldFinishForDaily=finishMatch; // kept as a named reference for maintainability
+// Add the extra account screens to keyboard/browser history only through buttons (no reload navigation).
+
+
+setup3D();renderLobby();renderWallet();renderQuests();
+renderDaily();renderCharacterRoad();renderClamRoad();renderProfile();renderSocial();renderAchievements();
+</script>
+</body></html>
