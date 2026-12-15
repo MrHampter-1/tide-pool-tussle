@@ -644,15 +644,8 @@ renderBattle3D=function(fighters,time){
   R.hueShift=b.skinHue;drawCharacter(R,b,time+i*.27,root,false,f.flash>0);R.hueShift=0;
   if(f.player)drawSkinEffect(R,f.b.id,time+i*.27,root);
  }
- // Draw live projectiles directly in the WebGL scene so they cannot be hidden by canvas stacking.
- for(const shot of (game?.bullets||[])){
-  const px=(shot.x-450)*.02,pz=(shot.y-450)*(.02/Math.sin(theta));
-  const tint=shot.color||shot.owner?.b?.color||'#ffffff',kind=shot.kind||shot.owner?.b?.id||'byte';
-  const size=kind==='clack'?.105:kind==='prickle'?.095:kind==='yaz'?.12:.09;
-  const mesh=kind==='clack'?getBox(R,size*1.7,size*1.7,size*1.7):getSphere(R,size,size*.72,size,10,14);
-  drawMesh(R,mesh,matT(px,.15,pz),pv,tint);
-  drawMesh(R,getSphere(R,size*.42,size*.42,size*.42,8,10),matT(px,.17,pz),pv,'#ffffff');
- }
+ // Projectiles use the 2D overlay's exact arena coordinates. Re-projecting
+ // them through the WebGL floor camera offsets them toward the corner.
  R.hueShift=0;
 };
 characterArt=function(b){const src=portraitSrc(b);return src?`<img class="brawlerArt" src="${src}" alt="${b.name} 3D character model">`:`<div class="brawlerFallback">${b.emoji}</div>`};
