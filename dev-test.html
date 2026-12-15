@@ -99,19 +99,19 @@ input,select{width:100%;padding:10px 11px;border:1px solid #60b8b8;border-radius
 #end.win{background:radial-gradient(circle at 50% 18%,#277b74ee,#073747f2 72%);border:3px solid #ffd166}
 #end.lose{background:radial-gradient(circle at 50% 18%,#52636eee,#172f40f5 72%);border:3px solid #91b6c1}
 .resultStage{display:flex;align-items:center;justify-content:center;gap:clamp(10px,3vw,26px);margin:0 auto 8px;min-height:190px}
-.resultCharacter{width:min(220px,34vw);height:210px;object-fit:contain;filter:drop-shadow(0 12px 8px #001b2b99);transform-origin:50% 88%;--win-angle:8deg;--win-hop:-16px;--lose-angle:12deg}
+.resultCharacter{width:min(220px,34vw);height:210px;object-fit:contain;filter:drop-shadow(0 12px 8px #001b2b99);transform-origin:50% 88%;--win-angle:8deg;--win-angle-neg:-8deg;--win-hop:-16px;--lose-angle:12deg;--lose-angle-neg:-12deg}
 #end.win .resultCharacter{animation:resultWin 1.15s ease-in-out infinite}
 #end.lose .resultCharacter{animation:resultLose 1.55s ease-in-out infinite;filter:grayscale(.2) drop-shadow(0 12px 8px #001b2b99)}
-@keyframes resultWin{0%,100%{transform:translateY(0) rotate(calc(var(--win-angle)*-1)) scale(1)}45%{transform:translateY(var(--win-hop)) rotate(var(--win-angle)) scale(1.07)}70%{transform:translateY(-5px) rotate(0) scale(1.02)}}
-@keyframes resultLose{0%,100%{transform:translateY(0) rotate(0) scale(1)}35%{transform:translateY(10px) rotate(var(--lose-angle)) scale(.94)}65%{transform:translateY(5px) rotate(calc(var(--lose-angle)*-1)) scale(.96)}}
-.result-riff{--win-angle:13deg;--win-hop:-19px;--lose-angle:17deg}
-.result-clack{--win-angle:5deg;--win-hop:-11px;--lose-angle:7deg}
-.result-prickle{--win-angle:3deg;--win-hop:-14px;--lose-angle:18deg}
-.result-murk{--win-angle:20deg;--win-hop:-12px;--lose-angle:24deg}
-.result-yaz{--win-angle:9deg;--win-hop:-25px;--lose-angle:13deg}
-.result-inkwell{--win-angle:17deg;--win-hop:-15px;--lose-angle:21deg}
-.result-punch{--win-angle:11deg;--win-hop:-22px;--lose-angle:19deg}
-.result-byte{--win-angle:22deg;--win-hop:-13px;--lose-angle:26deg}
+@keyframes resultWin{0%,100%{transform:translateY(0) rotate(var(--win-angle-neg)) scale(1)}45%{transform:translateY(var(--win-hop)) rotate(var(--win-angle)) scale(1.07)}70%{transform:translateY(-5px) rotate(0) scale(1.02)}}
+@keyframes resultLose{0%,100%{transform:translateY(0) rotate(0) scale(1)}35%{transform:translateY(10px) rotate(var(--lose-angle)) scale(.94)}65%{transform:translateY(5px) rotate(var(--lose-angle-neg)) scale(.96)}}
+.result-riff{--win-angle:13deg;--win-angle-neg:-13deg;--win-hop:-19px;--lose-angle:17deg;--lose-angle-neg:-17deg}
+.result-clack{--win-angle:5deg;--win-angle-neg:-5deg;--win-hop:-11px;--lose-angle:7deg;--lose-angle-neg:-7deg}
+.result-prickle{--win-angle:3deg;--win-angle-neg:-3deg;--win-hop:-14px;--lose-angle:18deg;--lose-angle-neg:-18deg}
+.result-murk{--win-angle:20deg;--win-angle-neg:-20deg;--win-hop:-12px;--lose-angle:24deg;--lose-angle-neg:-24deg}
+.result-yaz{--win-angle:9deg;--win-angle-neg:-9deg;--win-hop:-25px;--lose-angle:13deg;--lose-angle-neg:-13deg}
+.result-inkwell{--win-angle:17deg;--win-angle-neg:-17deg;--win-hop:-15px;--lose-angle:21deg;--lose-angle-neg:-21deg}
+.result-punch{--win-angle:11deg;--win-angle-neg:-11deg;--win-hop:-22px;--lose-angle:19deg;--lose-angle-neg:-19deg}
+.result-byte{--win-angle:22deg;--win-angle-neg:-22deg;--win-hop:-13px;--lose-angle:26deg;--lose-angle-neg:-26deg}
 .resultPlace{font-size:clamp(25px,5vw,40px);font-weight:1000;letter-spacing:1px;color:var(--gold);text-shadow:0 3px 0 #073747}
 #end.lose .resultPlace{color:#c4dce2}
 #endTitle{margin:4px 0 8px}
