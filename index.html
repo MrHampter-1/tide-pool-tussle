@@ -495,10 +495,18 @@ $('again').onclick=()=>startMatch();$('returnLobby').onclick=()=>{game=null;if(l
 window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' '&&game?.started){e.preventDefault();useSuper(game.fighters[0])}if(e.key.toLowerCase()==='e'&&game?.started)activateTideTrick(game.fighters[0]);});
 window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 window.addEventListener('blur',()=>{keys={};mouse.down=false});
-const cv=$('game');$('battle3d').width=900;$('battle3d').height=900;function pointer(e){let r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*900/r.width,y:(e.clientY-r.top)*900/r.height}}
-cv.onpointerdown=e=>{if(!game?.started)return;let p=pointer(e);cv.setPointerCapture(e.pointerId);if(e.pointerType==='mouse'){mouse={...p,down:true};return}let s={...p,sx:p.x,sy:p.y,id:e.pointerId};if(p.x<450)moveTouch=s;else aimTouch=s};
-cv.onpointermove=e=>{let p=pointer(e);if(e.pointerType==='mouse')Object.assign(mouse,p);for(let s of [moveTouch,aimTouch])if(s&&s.id===e.pointerId)Object.assign(s,p)};
+const cv=$('game');$('battle3d').width=900;$('battle3d').height=900;
+function pointer(e){const r=cv.getBoundingClientRect(),left=r.left+cv.clientLeft,top=r.top+cv.clientTop,w=cv.clientWidth||r.width,h=cv.clientHeight||r.height;return{x:(e.clientX-left)*900/w,y:(e.clientY-top)*900/h}}
+function updateMouse(e){const p=pointer(e);mouse.x=p.x;mouse.y=p.y;return p}
+cv.onpointerdown=e=>{if(!game?.started)return;const p=pointer(e);try{cv.setPointerCapture(e.pointerId)}catch(err){}if(e.pointerType==='mouse'){mouse.x=p.x;mouse.y=p.y;mouse.down=true;e.preventDefault();return}const s={...p,sx:p.x,sy:p.y,id:e.pointerId};if(p.x<450)moveTouch=s;else aimTouch=s};
+cv.onpointermove=e=>{const p=pointer(e);if(e.pointerType==='mouse'){mouse.x=p.x;mouse.y=p.y}for(const s of [moveTouch,aimTouch])if(s&&s.id===e.pointerId)Object.assign(s,p)};
 cv.onpointerup=cv.onpointercancel=e=>{if(e.pointerType==='mouse')mouse.down=false;if(moveTouch?.id===e.pointerId)moveTouch=null;if(aimTouch?.id===e.pointerId)aimTouch=null};
+// Mouse-event fallback keeps aiming and firing reliable if pointer capture is interrupted.
+window.addEventListener('mousemove',e=>{updateMouse(e)});
+window.addEventListener('mousedown',e=>{if(e.button!==0||!game?.started)return;const r=cv.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){updateMouse(e);mouse.down=true}});
+window.addEventListener('mouseup',()=>{mouse.down=false});
+window.addEventListener('pointerup',e=>{if(e.pointerType==='mouse')mouse.down=false});
+
 
 // ====================== TIDE POOL TUSSLE: FULL PROGRESSION LAYER ======================
 function escapeHtml(value){return String(value??'').replace(/[&<>\"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch]))}
