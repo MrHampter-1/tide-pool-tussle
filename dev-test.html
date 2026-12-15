@@ -564,7 +564,19 @@ const pc=$('projectileOverlay'),pctx=pc.getContext('2d');pctx.clearRect(0,0,900,
       pctx.fillStyle='#fff';pctx.font='bold 22px sans-serif';pctx.textAlign='center';pctx.textBaseline='middle';pctx.fillText('P',0,1);
     }
   }
-  else if(b.monkeyFist||k==='punch'){pctx.shadowBlur=24;pctx.shadowColor='#f7bd62';pctx.fillStyle=b.monkeyFist?'#f4c56d':'#ef9867';pctx.beginPath();pctx.arc(0,0,b.monkeyFist?25:19,0,Math.PI*2);pctx.fill();pctx.font=b.monkeyFist?'36px sans-serif':'30px sans-serif';pctx.textAlign='center';pctx.textBaseline='middle';pctx.fillText('👊',0,1)}
+  else if(b.monkeyFist||k==='punch'){
+    const scale=b.monkeyFist?1.18:1,skin=b.monkeyFist?'#f2bd72':'#ef9867',dark=b.monkeyFist?'#9a6038':'#a94f3e';
+    pctx.shadowBlur=22;pctx.shadowColor='#f7bd62';pctx.lineWidth=2.5;pctx.strokeStyle=dark;pctx.fillStyle=skin;
+    pctx.save();pctx.scale(scale,scale);
+    // Draw a clear, platform-independent cartoon fist instead of a font emoji.
+    pctx.beginPath();pctx.roundRect(-17,-5,31,23,7);pctx.fill();pctx.stroke();
+    for(let n=0;n<4;n++){pctx.beginPath();pctx.roundRect(-17+n*8,-16,8,16,4);pctx.fill();pctx.stroke()}
+    pctx.beginPath();pctx.roundRect(7,-3,14,10,5);pctx.fill();pctx.stroke();
+    pctx.beginPath();pctx.moveTo(-14,5);pctx.lineTo(12,5);pctx.stroke();
+    pctx.fillStyle=dark;pctx.globalAlpha=.35;
+    for(let n=0;n<3;n++){pctx.beginPath();pctx.moveTo(-12+n*8,-12);pctx.lineTo(-7+n*8,-12);pctx.stroke()}
+    pctx.restore();
+  }
   else if(k==='riff'){pctx.beginPath();pctx.moveTo(19,0);pctx.quadraticCurveTo(2,-15,-16,0);pctx.quadraticCurveTo(2,15,19,0);pctx.closePath();pctx.fill();pctx.stroke();pctx.beginPath();pctx.moveTo(-8,0);pctx.lineTo(9,0);pctx.stroke()}
   else if(k==='clack'){pctx.fillRect(-12,-11,24,22);pctx.strokeRect(-12,-11,24,22);pctx.fillStyle='#ffe0a6';pctx.fillRect(-5,-5,10,10)}
   else if(k==='prickle'){pctx.beginPath();pctx.moveTo(20,0);pctx.lineTo(-12,-10);pctx.lineTo(-6,0);pctx.lineTo(-12,10);pctx.closePath();pctx.fill();pctx.stroke()}
