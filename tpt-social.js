@@ -19,7 +19,7 @@
     return '';
   };
   function addAccountUI(){
-    if($('tptSocialAccount'))return;
+    if($('accountOpen')||$('tptSocialAccount'))return;
     const host=document.querySelector('header')||document.body;
     const btn=document.createElement('button');btn.id='tptSocialAccount';btn.className='dark small';btn.textContent='ONLINE ACCOUNT';btn.style.margin='8px';
     host.appendChild(btn);
