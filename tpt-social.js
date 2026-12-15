@@ -42,7 +42,7 @@
     const lobby=$('lobby');
     if(lobby){const target=lobby.querySelector('.lobby')||lobby;addChatPanel(target,'tptLobbyChat','💬 Lobby Chat');}
     const tribe=$('tribe');
-    if(tribe){const card=tribe.querySelector('#tribeChatFeed')?.closest('.card');if(card){const old=card.querySelector('.quickChatChoices');if(old)old.remove();const note=card.querySelector('.quickChatNote');if(note)note.remove();const form=document.createElement('form');form.id='tptTribeChatForm';form.style.cssText='display:flex;gap:6px;margin-top:8px';form.innerHTML='<input id="tptTribeChatInput" maxlength="240" placeholder="Write a tribe message…" style="min-width:0;flex:1"><button type="submit">SEND</button>';card.appendChild(form);const hint=card.querySelector('p.tiny.muted');if(hint)hint.textContent='Online free-text chat · Lobby/social area only';}}
+    if(tribe){const card=tribe.querySelector('#tribeChatFeed')?.closest('.card');if(card){const oldFeed=card.querySelector('#tribeChatFeed');if(oldFeed)oldFeed.id='tptTribeChatFeed';const old=card.querySelector('.quickChatChoices');if(old)old.remove();const note=card.querySelector('.quickChatNote');if(note)note.remove();const form=document.createElement('form');form.id='tptTribeChatForm';form.style.cssText='display:flex;gap:6px;margin-top:8px';form.innerHTML='<input id="tptTribeChatInput" maxlength="240" placeholder="Write a tribe message…" style="min-width:0;flex:1"><button type="submit">SEND</button>';card.appendChild(form);const hint=card.querySelector('p.tiny.muted');if(hint)hint.textContent='Online free-text chat · Lobby/social area only';}}
     else {const social=$('social')?.querySelector('.panel');if(social)addChatPanel(social,'tptTribeChat','💬 Tribe Chat');}
     const social=$('social')?.querySelector('.panel');
     if(social&&!$('tptOnlineSocial')){
@@ -51,7 +51,7 @@
       social.appendChild(box);
     }
   }
-  function profileName(){return gameProfile().username||user?.user_metadata?.username||'ReefRider';}
+  function profileName(){return user?.user_metadata?.username||gameProfile().username||'ReefRider';}
   async function ensureSocialProfile(){
     if(!user)return;
     const username=String(user.user_metadata?.username||profileName()).trim();
