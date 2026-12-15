@@ -15,7 +15,7 @@ main{max-width:1250px;margin:auto;padding:18px}.screen{display:none}.screen.acti
 .lobby{display:grid;grid-template-columns:220px minmax(260px,1fr) 250px;gap:14px;min-height:590px}
 .panel{background:linear-gradient(160deg,#116477,#084456);border:2px solid #49aeb1;border-radius:18px;padding:14px;box-shadow:0 10px 25px #00202b55}
 .panel h2,.panel h3{margin:0 0 12px}.roster{display:flex;flex-direction:column;gap:7px}.roster button{display:flex;justify-content:space-between;align-items:center;text-align:left;background:#0b5366;color:white;box-shadow:none;border:2px solid transparent}.roster button.selected{border-color:var(--gold);background:#16778a}.rarity{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--gold)}
-.hero{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 70%,#2b9e9c,#0a5266 68%);min-height:440px}
+.hero{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 70%,#2b9e9c,#0a5266 68%);min-height:0;padding:16px 12px 18px}
 .hero:before{content:"";position:absolute;width:360px;height:180px;border-radius:50%;background:#b6f1d533;bottom:45px;filter:blur(10px)}
 .fighter{position:relative;width:180px;height:180px;border-radius:48% 52% 45% 55%;display:grid;place-items:center;font-size:105px;filter:drop-shadow(0 15px 7px #002c3b88);animation:bob 2.4s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-9px) rotate(2deg)}}
@@ -40,7 +40,7 @@ canvas#game{display:block;width:100%;aspect-ratio:1/1;max-height:72vh;background
 @media(max-width:580px){header{padding:9px;align-items:flex-start;flex-direction:column}.brand{font-size:19px}main{padding:9px}.lobby{grid-template-columns:1fr}.roster{display:grid;grid-template-columns:repeat(2,1fr)}.hero{min-height:330px}.slotsPanel{grid-column:auto}.slots{grid-template-columns:1fr}.battlecards{grid-template-columns:repeat(2,1fr)}.passgrid{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
 
 /* Character-only WebGL presentation */
-.heroModelFrame{width:min(320px,88%);height:260px;margin:0 auto 2px;display:flex;align-items:center;justify-content:center;border-radius:0;background:transparent;filter:drop-shadow(0 14px 10px #002c3b55);animation:none}
+.heroModelFrame{width:min(320px,88%);height:175px;margin:0 auto 2px;display:flex;align-items:center;justify-content:center;border-radius:0;background:transparent;filter:drop-shadow(0 14px 10px #002c3b55);animation:none}
 #hero3d{width:100%;height:100%;display:block;background:transparent}
 #miniHero{display:flex;align-items:center;justify-content:center;min-height:100px}
 #miniHeroImage{width:104px;height:104px;object-fit:contain;border:0;background:transparent;filter:drop-shadow(0 6px 5px #001c2b88)}
@@ -55,7 +55,7 @@ canvas#game{display:block;width:100%;aspect-ratio:1/1;max-height:72vh;background
 #projectileOverlay{position:absolute;inset:0;z-index:3;display:block;width:100%;height:100%;pointer-events:none;background:transparent}
 #battle .tiny.muted{user-select:none;-webkit-user-select:none}
 .brawlerFallback{display:grid;place-items:center;height:150px;font-size:82px;filter:drop-shadow(0 8px 5px #001c2b66)}
-@media(max-width:580px){.heroModelFrame{height:225px}.selectCard .brawlerArt{height:130px}}
+@media(max-width:580px){.hero{min-height:0;padding:12px 9px 14px}.heroModelFrame{height:145px}.selectCard .brawlerArt{height:130px}}
 
 .hubNav{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 14px}.hubNav button{flex:1 1 145px;min-width:130px}
 .fieldLabel{display:block;font-size:12px;color:#c6ece5;font-weight:bold;margin:10px 0 5px}
