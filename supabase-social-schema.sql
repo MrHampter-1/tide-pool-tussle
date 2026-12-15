@@ -90,6 +90,20 @@ as $$ select exists(
      or (blocker_id=p_other and blocked_id=auth.uid())
 ); $$;
 
+create or replace function public.tpt_lock_friend_request_identity()
+returns trigger language plpgsql
+as $
+begin
+  if new.sender_id <> old.sender_id or new.receiver_id <> old.receiver_id then
+    raise exception 'Friend request participants cannot be changed.';
+  end if;
+  return new;
+end; $;
+
+drop trigger if exists tpt_friend_request_identity_trigger on public.friend_requests;
+create trigger tpt_friend_request_identity_trigger before update on public.friend_requests
+for each row execute function public.tpt_lock_friend_request_identity();
+
 create or replace function public.tpt_friend_accept()
 returns trigger language plpgsql security definer set search_path=public
 as $$
