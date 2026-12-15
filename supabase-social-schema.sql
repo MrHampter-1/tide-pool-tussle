@@ -202,7 +202,7 @@ create policy "leaders update tribes" on public.tribes for update to authenticat
 drop policy if exists "tribe rosters visible to signed-in users" on public.tribe_members;
 create policy "tribe rosters visible to signed-in users" on public.tribe_members for select to authenticated using (true);
 drop policy if exists "users join tribes" on public.tribe_members;
-create policy "users join tribes" on public.tribe_members for insert to authenticated with check (user_id=auth.uid());
+create policy "users join tribes" on public.tribe_members for insert to authenticated with check (user_id=auth.uid() and role='Member');
 drop policy if exists "users leave tribes" on public.tribe_members;
 create policy "users leave tribes" on public.tribe_members for delete to authenticated using (user_id=auth.uid());
 
