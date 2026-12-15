@@ -92,13 +92,13 @@ as $$ select exists(
 
 create or replace function public.tpt_lock_friend_request_identity()
 returns trigger language plpgsql
-as $
+as $$
 begin
   if new.sender_id <> old.sender_id or new.receiver_id <> old.receiver_id then
     raise exception 'Friend request participants cannot be changed.';
   end if;
   return new;
-end; $;
+end; $$;
 
 drop trigger if exists tpt_friend_request_identity_trigger on public.friend_requests;
 create trigger tpt_friend_request_identity_trigger before update on public.friend_requests
