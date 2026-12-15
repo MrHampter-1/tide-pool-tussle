@@ -92,13 +92,16 @@ as $$ select exists(
 
 create or replace function public.tpt_lock_friend_request_identity()
 returns trigger language plpgsql
-as $$
+as $
 begin
   if new.sender_id <> old.sender_id or new.receiver_id <> old.receiver_id then
     raise exception 'Friend request participants cannot be changed.';
   end if;
+  if old.status <> 'pending' and new.status is distinct from old.status then
+    raise exception 'A responded-to friend request cannot be changed again.';
+  end if;
   return new;
-end; $$;
+end; $;
 
 drop trigger if exists tpt_friend_request_identity_trigger on public.friend_requests;
 create trigger tpt_friend_request_identity_trigger before update on public.friend_requests
@@ -152,6 +155,8 @@ begin
   if new.body ~* '\m(fuck|shit|bitch|asshole|cunt|nigger|faggot)\M' then
     raise exception 'Please keep chat respectful.';
   end if;
+  -- Serialize per-user sends so simultaneous requests cannot bypass the rate limit.
+  perform pg_advisory_xact_lock(hashtextextended(new.sender_id::text, 0));
   select count(*) into recent_count from public.chat_messages
    where sender_id=new.sender_id and created_at > now()-interval '10 seconds';
   if recent_count >= 4 then raise exception 'Slow down a little before sending another message.'; end if;
@@ -243,6 +248,10 @@ grant select, insert, delete on public.user_blocks to authenticated;
 grant select, insert on public.chat_messages to authenticated;
 grant usage, select on sequence public.chat_messages_id_seq to authenticated;
 grant select, insert on public.chat_reports to authenticated;
+revoke all on function public.tpt_is_tribe_member(uuid) from public;
+revoke all on function public.tpt_is_blocked(uuid) from public;
+revoke all on function public.tpt_is_tribe_member(uuid) from anon;
+revoke all on function public.tpt_is_blocked(uuid) from anon;
 grant execute on function public.tpt_is_tribe_member(uuid) to authenticated;
 grant execute on function public.tpt_is_blocked(uuid) to authenticated;
 
