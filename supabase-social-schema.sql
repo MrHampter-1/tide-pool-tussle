@@ -138,15 +138,6 @@ begin
   if new.body ~* '\m(fuck|shit|bitch|asshole|cunt|nigger|faggot)\M' then
     raise exception 'Please keep chat respectful.';
   end if;
-  if exists (
-    select 1 from public.user_blocks b
-    where (b.blocker_id=new.sender_id and b.blocked_id in (
-      select m.sender_id from public.chat_messages m
-      where m.channel_kind=new.channel_kind
-        and coalesce(m.tribe_id,'00000000-0000-0000-0000-000000000000'::uuid)=coalesce(new.tribe_id,'00000000-0000-0000-0000-000000000000'::uuid)
-        and m.created_at > now()-interval '1 minute'
-    ))
-  ) then null; end if;
   select count(*) into recent_count from public.chat_messages
    where sender_id=new.sender_id and created_at > now()-interval '10 seconds';
   if recent_count >= 4 then raise exception 'Slow down a little before sending another message.'; end if;
