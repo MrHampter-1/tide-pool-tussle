@@ -252,3 +252,18 @@ begin
   alter publication supabase_realtime add table public.chat_messages;
 exception when duplicate_object then null;
 end $$;
+
+
+-- Reassert social API privileges on every setup run. RLS policies above remain
+-- the row-level security boundary for all authenticated requests.
+grant all privileges on table
+  public.social_profiles,
+  public.friend_requests,
+  public.friendships,
+  public.tribes,
+  public.tribe_members,
+  public.user_blocks,
+  public.chat_messages,
+  public.chat_reports
+to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
