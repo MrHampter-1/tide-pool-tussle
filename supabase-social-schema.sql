@@ -13,8 +13,8 @@ create table if not exists public.social_profiles (
 
 create table if not exists public.friend_requests (
   id uuid primary key default gen_random_uuid(),
-  sender_id uuid not null references auth.users(id) on delete cascade,
-  receiver_id uuid not null references auth.users(id) on delete cascade,
+  sender_id uuid not null references public.social_profiles(user_id) on delete cascade,
+  receiver_id uuid not null references public.social_profiles(user_id) on delete cascade,
   status text not null default 'pending' check (status in ('pending','accepted','declined')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
@@ -23,8 +23,8 @@ create table if not exists public.friend_requests (
 );
 
 create table if not exists public.friendships (
-  user_low uuid not null references auth.users(id) on delete cascade,
-  user_high uuid not null references auth.users(id) on delete cascade,
+  user_low uuid not null references public.social_profiles(user_id) on delete cascade,
+  user_high uuid not null references public.social_profiles(user_id) on delete cascade,
   created_at timestamptz not null default now(),
   primary key(user_low,user_high),
   constraint friendship_order check (user_low < user_high)
@@ -40,11 +40,12 @@ create table if not exists public.tribes (
 
 create table if not exists public.tribe_members (
   tribe_id uuid not null references public.tribes(id) on delete cascade,
-  user_id uuid not null references auth.users(id) on delete cascade,
+  user_id uuid not null references public.social_profiles(user_id) on delete cascade,
   role text not null default 'Member' check (role in ('Leader','Co-Leader','Elder','Member')),
   joined_at timestamptz not null default now(),
   primary key(tribe_id,user_id)
 );
+create unique index if not exists tpt_one_tribe_per_user on public.tribe_members(user_id);
 
 create table if not exists public.user_blocks (
   blocker_id uuid not null references auth.users(id) on delete cascade,
@@ -58,7 +59,7 @@ create table if not exists public.chat_messages (
   id bigint generated always as identity primary key,
   channel_kind text not null check (channel_kind in ('lobby','tribe')),
   tribe_id uuid references public.tribes(id) on delete cascade,
-  sender_id uuid not null references auth.users(id) on delete cascade,
+  sender_id uuid not null references public.social_profiles(user_id) on delete cascade,
   body text not null check (char_length(body) between 1 and 240),
   created_at timestamptz not null default now(),
   constraint chat_channel_tribe_match check (
@@ -69,9 +70,9 @@ create table if not exists public.chat_messages (
 
 create table if not exists public.chat_reports (
   id uuid primary key default gen_random_uuid(),
-  reporter_id uuid not null references auth.users(id) on delete cascade,
+  reporter_id uuid not null references public.social_profiles(user_id) on delete cascade,
   message_id bigint references public.chat_messages(id) on delete set null,
-  reported_user_id uuid references auth.users(id) on delete set null,
+  reported_user_id uuid references public.social_profiles(user_id) on delete set null,
   reason text not null check (reason in ('spam','bullying','inappropriate','personal_info','other')),
   details text check (details is null or char_length(details) <= 240),
   created_at timestamptz not null default now()
