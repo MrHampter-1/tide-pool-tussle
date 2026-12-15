@@ -343,7 +343,7 @@ function drawCharacter(R,b,time,root,detail=true,flash=false){
  }else if(b.id==='yaz'){
   // Yaz: humanoid sea-dweller with a lion's-mane jellyfish crown and flowing tentacle hair.
   // Her face, torso, arms, hands, legs and boots keep the silhouette from the approved character art.
-  const skin=flash?'#ffffff':'#a77add',skinLight='#c49ae9',hair='#542b9e',hairLight='#8a54cd',dress='#39216f',dressLight='#6841a6',aqua='#65e8e4',pearl='#ffe6ff';
+  const miku=b.skinId==='miku',skin=flash?'#ffffff':(miku?'#f2d8c8':'#a77add'),skinLight=miku?'#ffe7d9':'#c49ae9',hair=miku?'#35d6c8':'#542b9e',hairLight=miku?'#8cf5e8':'#8a54cd',dress=miku?'#30323d':'#39216f',dressLight=miku?'#555b69':'#6841a6',aqua=miku?'#39dfd0':'#65e8e4',pearl=miku?'#f0f2f5':'#ffe6ff';
 
   // Legs and boots: clearly humanoid proportions.
   L([-.16,.72+bob,.02],[-.19,.39+bob,.04],.115,'#56318e');
@@ -354,17 +354,17 @@ function drawCharacter(R,b,time,root,detail=true,flash=false){
 
   // Fitted ocean-purple outfit, with a flared jelly-inspired overskirt.
   P(0,.91+bob,0,.31,.34,.25,dress);
-  C(0,.76+bob,0,.43,.24,.46,dress,[0,0,0]);
+  C(0,.76+bob,0,.43,.24,.46,miku?'#171a23':dress,[0,0,0]);
   P(0,1.20+bob,.08,.34,.34,.27,dress);
   P(0,1.24+bob,.34,.20,.25,.055,dressLight);
-  P(0,1.23+bob,.40,.115,.12,.035,'#d7b5fa');
-  T(0,.98+bob,.08,.285,.045,'#e3b9ff');
-  P(0,.98+bob,.335,.13,.105,.035,'#ff91c7');
-  S(0,.99+bob,.38,.12,'#ff8496');
+  P(0,1.23+bob,.40,.115,.12,.035,miku?'#e8edf2':'#d7b5fa');
+  T(0,.98+bob,.08,.285,.045,miku?'#39dfd0':'#e3b9ff');
+  P(0,.98+bob,.335,.13,.105,.035,miku?'#39dfd0':'#ff91c7');
+  S(0,.99+bob,.38,.12,miku?'#39dfd0':'#ff8496');
+  if(miku){P(0,1.16+bob,.455,.045,.19,.035,'#e8edf2');P(0,1.04+bob,.48,.055,.12,.025,'#39dfd0');P(0,.78+bob,.255,.46,.07,.045,'#39dfd0');for(const side of [-1,1]){P(side*.39,1.22+bob,.03,.13,.23,.13,'#171a23');P(side*.48,1.10+bob,.05,.10,.34,.10,'#39dfd0');}}
   // Shoulder shells and pearl details.
-  P(-.34,1.39+bob,.02,.19,.16,.18,'#7348ad');P(.34,1.39+bob,.02,.19,.16,.18,'#7348ad');
-  P(-.36,1.45+bob,.16,.10,.09,.07,pearl);P(.36,1.45+bob,.16,.10,.09,.07,pearl);
-  S(-.35,1.53+bob,.22,.12,'#ff8998');S(.35,1.53+bob,.22,.12,'#ff8998');
+  if(!miku){P(-.34,1.39+bob,.02,.19,.16,.18,'#7348ad');P(.34,1.39+bob,.02,.19,.16,.18,'#7348ad');}else{P(-.34,1.39+bob,.02,.19,.16,.18,'#30323d');P(.34,1.39+bob,.02,.19,.16,.18,'#30323d');}
+  if(!miku){P(-.36,1.45+bob,.16,.10,.09,.07,pearl);P(.36,1.45+bob,.16,.10,.09,.07,pearl);S(-.35,1.53+bob,.22,.12,'#ff8998');S(.35,1.53+bob,.22,.12,'#ff8998');}
 
   // Arms, posed slightly outward with dark gloves and pearl cuffs.
   L([-.34,1.40+bob,.03],[-.55,1.17+bob,.12],.105,skin);
@@ -404,17 +404,17 @@ function drawCharacter(R,b,time,root,detail=true,flash=false){
   P(.27,2.11+bob,.39,.075,.075,.05,'#ffe5a0');P(.39,1.97+bob,.30,.065,.065,.05,'#ffe5a0');
 
   // Bell-shaped jellyfish crown, sitting above the hair rather than replacing her head.
-  P(0,2.43+bob,-.05,.49,.25,.40,'#c9a4f2');
-  P(0,2.49+bob,-.04,.37,.16,.32,'#e0c6ff');
-  T(0,2.30+bob,-.035,.46,.055,'#f0dfff',[Math.PI/2,0,0]);
-  for(let k=0;k<7;k++){
+  if(!miku)P(0,2.43+bob,-.05,.49,.25,.40,'#c9a4f2');
+  if(!miku)P(0,2.49+bob,-.04,.37,.16,.32,'#e0c6ff');
+  if(!miku)T(0,2.30+bob,-.035,.46,.055,'#f0dfff',[Math.PI/2,0,0]);
+  if(!miku)for(let k=0;k<7;k++){
    const x=(k-3)*.115;
    P(x,2.43+bob,.325,.045,.065,.035,k%2?'#8ce9ef':'#f2d7ff');
   }
 
   // Long lion's-mane jellyfish tendrils cascade behind her shoulders and body.
   // Each strand has several animated joints so it sways independently while she idles.
-  const maneCount=9;
+  const maneCount=miku?0:9;
   for(let k=0;k<maneCount;k++){
    const u=(k-(maneCount-1)/2)/((maneCount-1)/2);
    const x0=u*.39;
@@ -553,7 +553,7 @@ function escapeHtml(value){return String(value??'').replace(/[&<>\"']/g,ch=>({'&
 function ensureLoadout(id){if(!profile.loadouts[id])profile.loadouts[id]={trick:0,pearl:0};return profile.loadouts[id]}
 function skinList(id){return skinThemes[id]||[{id:'default',name:'Default',rarity:'Default',hue:0,cost:0}]}
 function currentSkin(id){const key=profile.equippedSkins[id]||'default';return skinList(id).find(s=>s.id===key)||skinList(id)[0]}
-function skinHueFor(id){return Number(currentSkin(id).hue)||0}
+function skinHueFor(id){return currentSkin(id).id==='miku'?0:(Number(currentSkin(id).hue)||0)}
 function brawlerOwned(id){return profile.ownedBrawlers.includes(id)}
 function nextPrestigeGoal(id){const p=profile.prestige[id]||0;return Math.max(500,1000-p*100)}
 function addTitle(title){if(title&&!profile.earnedTitles.includes(title))profile.earnedTitles.push(title)}
@@ -589,8 +589,8 @@ const legacyRenderUpgrade=renderUpgrade;renderUpgrade=function(){legacyRenderUpg
 function rotateHueRgb(rgb,degrees){if(!degrees)return rgb;let [r,g,b]=rgb,max=Math.max(r,g,b),min=Math.min(r,g,b),h=0,s=0,l=(max+min)/2;if(max!==min){const d=max-min;s=l>.5?d/(2-max-min):d/(max+min);switch(max){case r:h=(g-b)/d+(g<b?6:0);break;case g:h=(b-r)/d+2;break;default:h=(r-g)/d+4;break}h/=6}h=(h+degrees/360)%1;const hue2rgb=(p,q,t)=>{if(t<0)t+=1;if(t>1)t-=1;if(t<1/6)return p+(q-p)*6*t;if(t<1/2)return q;if(t<2/3)return p+(q-p)*(2/3-t)*6;return p};if(!s)return [l,l,l];const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;return [hue2rgb(p,q,h+1/3),hue2rgb(p,q,h),hue2rgb(p,q,h-1/3)]}
 const oldDrawMesh=drawMesh;drawMesh=function(R,mesh,model,pv,color){const gl=R.gl,l=R.loc;gl.bindBuffer(gl.ARRAY_BUFFER,mesh.pb);gl.enableVertexAttribArray(l.p);gl.vertexAttribPointer(l.p,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,mesh.nb);gl.enableVertexAttribArray(l.n);gl.vertexAttribPointer(l.n,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,mesh.ib);const mvp=matMul(pv,model);gl.uniformMatrix4fv(l.mvp,false,new Float32Array(mvp));gl.uniformMatrix4fv(l.model,false,new Float32Array(model));gl.uniform3fv(l.color,new Float32Array(rotateHueRgb(hexRgb(color),R.hueShift||0)));gl.drawElements(gl.TRIANGLES,mesh.count,gl.UNSIGNED_SHORT,0)};
 function drawSkinEffect(R,id,time,root){const skin=currentSkin(id);if(!skin.effect)return;const color=skin.effectColor||'#9ff8ed';if(skin.effect==='miku'){const pink=skin.accentColor||'#ff79c6';partTorus(R,R.pv,root,0,1.34,-.12,.86,.035,color,[Math.PI/2,0,time*.55]);for(const side of [-1,1]){const sway=Math.sin(time*3+side)*.10;partSegment(R,R.pv,root,[side*.48,1.82,-.02],[side*.76,2.12+sway,-.04],.105,color);partSegment(R,R.pv,root,[side*.76,2.12+sway,-.04],[side*1.02,1.72+sway,-.02],.085,color);partSegment(R,R.pv,root,[side*.52,1.80,.02],[side*.83,2.02+sway,.04],.035,pink);partStar(R,R.pv,root,side*.52,1.79,.16,.09,pink,[0,0,side*.25]);}for(let k=0;k<4;k++){const a=time*.8+k*Math.PI/2;partStar(R,R.pv,root,Math.cos(a)*.91,1.38+Math.sin(a*1.3)*.18,Math.sin(a)*.36,.075,k%2?pink:color)}return}if(skin.effect==='founder'){const gold=skin.accentColor||'#ffd166';partTorus(R,R.pv,root,0,1.30,-.12,.88,.045,color,[Math.PI/2,0,time*.42]);partTorus(R,R.pv,root,0,1.40,-.12,.98,.025,gold,[Math.PI/2,0,-time*.32]);for(let k=0;k<6;k++){const a=time*.42+k*Math.PI/3,x=Math.cos(a)*.91,y=1.48+Math.sin(time*1.7+k)*.07,z=Math.sin(a)*.34;partStar(R,R.pv,root,x,y,z,.105,k%2?gold:color,[0,0,a])}partStar(R,R.pv,root,0,1.92,0,.18,gold,[0,time*.25,0]);return}partTorus(R,R.pv,root,0,1.34,-.12,.82,.035,color,[Math.PI/2,0,time*.5]);for(let k=0;k<4;k++){const a=time*.7+k*Math.PI/2,x=Math.cos(a)*.76,y=1.55+Math.sin(a*1.4)*.11,z=Math.sin(a)*.28;partStar(R,R.pv,root,x,y,z,.105,color,[0,0,a])}if(skin.effect==='digital'){for(let k=0;k<4;k++){const a=time*.45+k*Math.PI/2;partBox(R,R.pv,root,Math.cos(a)*.9,1.15,Math.sin(a)*.38,.10,.10,.10,color,[0,a,0])}}}
-renderPreview=function(R,id,time=0){if(!R)return;beginRender(R);const {pv}=sceneMatrices(R,'preview'),base=brawlers.find(x=>x.id===id)||brawlers[0],b={...base,skinHue:skinHueFor(base.id)},yaw=Math.sin(time*.55)*.12,root=matMul(matT(0,Math.sin(time*2.4)*.035,0),matRY(yaw));R.pv=pv;R.hueShift=b.skinHue;drawCharacter(R,b,time,root,true,false);R.hueShift=0;drawSkinEffect(R,id,time,root)};
-renderBattle3D=function(fighters,time){if(!battleRenderer)return;const now=performance.now();if(now-battleLastFrame<30)return;battleLastFrame=now;const R=battleRenderer,gl=R.gl;beginRender(R);const {pv,theta}=sceneMatrices(R,'battle');R.pv=pv;for(let i=0;i<fighters.length;i++){const f=fighters[i];if(!f.alive)continue;const wx=(f.x-450)*.02,wz=(f.y-450)*(.02/Math.sin(theta)),yaw=Math.atan2(Math.cos(f.angle||0),Math.sin(f.angle||0)/Math.sin(theta)),bob=Math.sin(time*3+i*.8)*.025,b={...f.b,skinHue:f.player?skinHueFor(f.b.id):0},root=matMul(matT(wx,bob,wz),matMul(matRY(yaw),matS(.43)));R.hueShift=b.skinHue;drawCharacter(R,b,time+i*.27,root,false,f.flash>0);R.hueShift=0;if(f.player)drawSkinEffect(R,f.b.id,time+i*.27,root)}R.hueShift=0};
+renderPreview=function(R,id,time=0){if(!R)return;beginRender(R);const {pv}=sceneMatrices(R,'preview'),base=brawlers.find(x=>x.id===id)||brawlers[0],b={...base,skinId:currentSkin(base.id).id,skinHue:skinHueFor(base.id)},yaw=Math.sin(time*.55)*.12,root=matMul(matT(0,Math.sin(time*2.4)*.035,0),matRY(yaw));R.pv=pv;R.hueShift=b.skinHue;drawCharacter(R,b,time,root,true,false);R.hueShift=0;drawSkinEffect(R,id,time,root)};
+renderBattle3D=function(fighters,time){if(!battleRenderer)return;const now=performance.now();if(now-battleLastFrame<30)return;battleLastFrame=now;const R=battleRenderer,gl=R.gl;beginRender(R);const {pv,theta}=sceneMatrices(R,'battle');R.pv=pv;for(let i=0;i<fighters.length;i++){const f=fighters[i];if(!f.alive)continue;const wx=(f.x-450)*.02,wz=(f.y-450)*(.02/Math.sin(theta)),yaw=Math.atan2(Math.cos(f.angle||0),Math.sin(f.angle||0)/Math.sin(theta)),bob=Math.sin(time*3+i*.8)*.025,b={...f.b,skinId:f.player?currentSkin(f.b.id).id:'default',skinHue:f.player?skinHueFor(f.b.id):0},root=matMul(matT(wx,bob,wz),matMul(matRY(yaw),matS(.43)));R.hueShift=b.skinHue;drawCharacter(R,b,time+i*.27,root,false,f.flash>0);R.hueShift=0;if(f.player)drawSkinEffect(R,f.b.id,time+i*.27,root)}R.hueShift=0};
 characterArt=function(b){const src=portraitSrc(b);return src?`<img class="brawlerArt" src="${src}" alt="${b.name} 3D character model">`:`<div class="brawlerFallback">${b.emoji}</div>`};
 // Wrap the existing lobby and quest renderers with the new wallet/progression data.
 const legacyRenderLobby=renderLobby;renderLobby=function(){legacyRenderLobby();renderWallet();renderDaily()};
