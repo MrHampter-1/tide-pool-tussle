@@ -112,7 +112,7 @@
     const {data:links}=await client.from('friendships').select('user_low,user_high').or('user_low.eq.'+user.id+',user_high.eq.'+user.id);
     const ids=(links||[]).map(x=>x.user_low===user.id?x.user_high:x.user_low);
     const {data:people}=ids.length?await client.from('social_profiles').select('user_id,username').in('user_id',ids):{data:[]};
-    const list=$('tptFriends');if(list){list.replaceChildren();(people||[]).forEach(p=>{const row=document.createElement('div');row.className='stat';row.textContent='👤 '+p.username;list.appendChild(row)})}
+    const list=$('tptFriends');if(list){list.replaceChildren();(people||[]).forEach(p=>{const row=document.createElement('div');row.className='stat';const label=document.createElement('span');label.textContent=(onlineIds.has(p.user_id)?'🟢 ':'⚪ ')+p.username+(onlineIds.has(p.user_id)?' · ONLINE':' · OFFLINE');const remove=document.createElement('button');remove.className='small dark';remove.textContent='REMOVE';remove.onclick=async()=>{const low=user.id<p.user_id?user.id:p.user_id,high=user.id<p.user_id?p.user_id:user.id;const {error}=await client.from('friendships').delete().eq('user_low',low).eq('user_high',high);if(error)notify(error.message);loadFriends()};row.append(label,remove);list.appendChild(row)})}
   }
   async function searchFriend(){
     if(!user){notify('Sign in first.');return}
@@ -151,7 +151,7 @@
     if(presenceChannel){await client.removeChannel(presenceChannel);presenceChannel=null}
     if(!user)return;
     presenceChannel=client.channel('tpt-online-users',{config:{presence:{key:user.id}}});
-    presenceChannel.on('presence',{event:'sync'},()=>{onlineIds=new Set(Object.keys(presenceChannel.presenceState()));const s=$('tptSocialStatus');if(s)s.textContent='Online · '+onlineIds.size+' player(s) online';});
+    presenceChannel.on('presence',{event:'sync'},()=>{onlineIds=new Set(Object.keys(presenceChannel.presenceState()));const s=$('tptSocialStatus');if(s)s.textContent='Online · '+onlineIds.size+' player(s) online';loadFriends();});
     presenceChannel.subscribe(async status=>{if(status==='SUBSCRIBED')await presenceChannel.track({username:profileName(),online_at:new Date().toISOString()})});
   }
   async function onUser(next){
