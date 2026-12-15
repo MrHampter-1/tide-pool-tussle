@@ -718,5 +718,7 @@ $('accountSignUp').onclick=async()=>{if(authBusy)return;const email=$('accountEm
 $('accountSignIn').onclick=async()=>{if(authBusy)return;const email=$('accountEmail').value.trim(),password=$('accountPassword').value;if(!email||!password){accountMessage('Enter your email and password.');return}authBusy=true;accountMessage('Signing in…');const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});authBusy=false;if(error){accountMessage(error.message);return}currentAccount=data.user;updateAccountButton();await refreshCreatorRole();await loadCloudSave();};
 $('accountSignOut').onclick=async()=>{const {error}=await supabaseClient.auth.signOut();if(error){accountMessage(error.message);return}currentAccount=null;creatorRoleActive=false;updateAccountButton();accountMessage('Signed out. Your local game save remains on this device.');};
 setup3D();renderLobby();renderWallet();renderQuests();renderDaily();renderCharacterRoad();renderClamRoad();renderProfile();renderSocial();renderAchievements();initAccountSystem();
+window.tptSupabaseClient=supabaseClient;window.tptCurrentUser=()=>currentAccount;window.tptGameProfile=()=>profile;
 </script>
+<script src="tpt-social.js"></script>
 </body></html>
