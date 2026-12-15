@@ -602,7 +602,7 @@ document.addEventListener('keydown',e=>{
  }
 },true);
 document.addEventListener('keyup',e=>{if(!isTypingTarget(e))keys[e.key.toLowerCase()]=false},true);
-window.addEventListener('blur',()=>{keys={};mouse.down=false});
+window.addEventListener('blur',()=>{keys={};mouse.down=false;mouse.tap=false;moveTouch=null;aimTouch=null});
 const cv=$('game'),arena=$('game').parentElement;$('battle3d').width=900;$('battle3d').height=900;
 function pointer(e){const r=arena.getBoundingClientRect(),w=r.width||900,h=r.height||900;return{x:(e.clientX-r.left)*900/w,y:(e.clientY-r.top)*900/h}}
 function updateMouse(e){const p=pointer(e);mouse.x=p.x;mouse.y=p.y;return p}
