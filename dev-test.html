@@ -547,6 +547,14 @@ function finishMatch(won){let g=game;addQuestProgress('matches',1);addQuestProgr
 $('again').onclick=()=>startMatch();$('returnLobby').onclick=()=>{game=null;if(loopId)cancelAnimationFrame(loopId);showScreen('lobby');renderLobby()};
 window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();keys[k]=true;if(e.key===' '&&game?.started)useSuper(game.fighters[0]);if(k==='e'&&game?.started)activateTideTrick(game.fighters[0]);});
 window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+document.addEventListener('keydown',e=>{
+ const k=e.key.toLowerCase();
+ if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){
+  keys[k]=true;
+  if(game?.started)e.preventDefault();
+ }
+},true);
+document.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false},true);
 window.addEventListener('blur',()=>{keys={};mouse.down=false});
 const cv=$('game');$('battle3d').width=900;$('battle3d').height=900;
 function pointer(e){const r=cv.getBoundingClientRect(),left=r.left+cv.clientLeft,top=r.top+cv.clientTop,w=cv.clientWidth||r.width,h=cv.clientHeight||r.height;return{x:(e.clientX-left)*900/w,y:(e.clientY-top)*900/h}}
@@ -602,7 +610,34 @@ function rotateHueRgb(rgb,degrees){if(!degrees)return rgb;let [r,g,b]=rgb,max=Ma
 const oldDrawMesh=drawMesh;drawMesh=function(R,mesh,model,pv,color){const gl=R.gl,l=R.loc;gl.bindBuffer(gl.ARRAY_BUFFER,mesh.pb);gl.enableVertexAttribArray(l.p);gl.vertexAttribPointer(l.p,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,mesh.nb);gl.enableVertexAttribArray(l.n);gl.vertexAttribPointer(l.n,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,mesh.ib);const mvp=matMul(pv,model);gl.uniformMatrix4fv(l.mvp,false,new Float32Array(mvp));gl.uniformMatrix4fv(l.model,false,new Float32Array(model));gl.uniform3fv(l.color,new Float32Array(rotateHueRgb(hexRgb(color),R.hueShift||0)));gl.drawElements(gl.TRIANGLES,mesh.count,gl.UNSIGNED_SHORT,0)};
 function drawSkinEffect(R,id,time,root){const skin=currentSkin(id);if(!skin.effect)return;const color=skin.effectColor||'#9ff8ed';if(skin.effect==='miku'){const pink=skin.accentColor||'#ff79c6';partTorus(R,R.pv,root,0,1.34,-.12,.86,.035,color,[Math.PI/2,0,time*.55]);for(const side of [-1,1]){const sway=Math.sin(time*3+side)*.10;partSegment(R,R.pv,root,[side*.48,1.82,-.02],[side*.76,2.12+sway,-.04],.105,color);partSegment(R,R.pv,root,[side*.76,2.12+sway,-.04],[side*1.02,1.72+sway,-.02],.085,color);partSegment(R,R.pv,root,[side*.52,1.80,.02],[side*.83,2.02+sway,.04],.035,pink);partStar(R,R.pv,root,side*.52,1.79,.16,.09,pink,[0,0,side*.25]);}for(let k=0;k<4;k++){const a=time*.8+k*Math.PI/2;partStar(R,R.pv,root,Math.cos(a)*.91,1.38+Math.sin(a*1.3)*.18,Math.sin(a)*.36,.075,k%2?pink:color)}return}if(skin.effect==='founder'){const gold=skin.accentColor||'#ffd166';partTorus(R,R.pv,root,0,1.30,-.12,.88,.045,color,[Math.PI/2,0,time*.42]);partTorus(R,R.pv,root,0,1.40,-.12,.98,.025,gold,[Math.PI/2,0,-time*.32]);for(let k=0;k<6;k++){const a=time*.42+k*Math.PI/3,x=Math.cos(a)*.91,y=1.48+Math.sin(time*1.7+k)*.07,z=Math.sin(a)*.34;partStar(R,R.pv,root,x,y,z,.105,k%2?gold:color,[0,0,a])}partStar(R,R.pv,root,0,1.92,0,.18,gold,[0,time*.25,0]);return}partTorus(R,R.pv,root,0,1.34,-.12,.82,.035,color,[Math.PI/2,0,time*.5]);for(let k=0;k<4;k++){const a=time*.7+k*Math.PI/2,x=Math.cos(a)*.76,y=1.55+Math.sin(a*1.4)*.11,z=Math.sin(a)*.28;partStar(R,R.pv,root,x,y,z,.105,color,[0,0,a])}if(skin.effect==='digital'){for(let k=0;k<4;k++){const a=time*.45+k*Math.PI/2;partBox(R,R.pv,root,Math.cos(a)*.9,1.15,Math.sin(a)*.38,.10,.10,.10,color,[0,a,0])}}}
 renderPreview=function(R,id,time=0){if(!R)return;beginRender(R);const {pv}=sceneMatrices(R,'preview'),base=brawlers.find(x=>x.id===id)||brawlers[0],b={...base,skinId:currentSkin(base.id).id,skinHue:skinHueFor(base.id)},yaw=Math.sin(time*.55)*.12,root=matMul(matT(0,Math.sin(time*2.4)*.035,0),matRY(yaw));R.pv=pv;R.hueShift=b.skinHue;drawCharacter(R,b,time,root,true,false);R.hueShift=0;drawSkinEffect(R,id,time,root)};
-renderBattle3D=function(fighters,time){if(!battleRenderer)return;const now=performance.now();if(now-battleLastFrame<30)return;battleLastFrame=now;const R=battleRenderer,gl=R.gl;beginRender(R);const {pv,theta}=sceneMatrices(R,'battle');R.pv=pv;for(let i=0;i<fighters.length;i++){const f=fighters[i];if(!f.alive)continue;const wx=(f.x-450)*.02,wz=(f.y-450)*(.02/Math.sin(theta)),yaw=Math.atan2(Math.cos(f.angle||0),Math.sin(f.angle||0)/Math.sin(theta)),bob=Math.sin(time*3+i*.8)*.025,b={...f.b,skinId:f.player?currentSkin(f.b.id).id:'default',skinHue:f.player?skinHueFor(f.b.id):0},root=matMul(matT(wx,bob,wz),matMul(matRY(yaw),matS(.43)));R.hueShift=b.skinHue;drawCharacter(R,b,time+i*.27,root,false,f.flash>0);R.hueShift=0;if(f.player)drawSkinEffect(R,f.b.id,time+i*.27,root)}R.hueShift=0};
+renderBattle3D=function(fighters,time){
+ if(!battleRenderer)return;
+ const now=performance.now();if(now-battleLastFrame<30)return;battleLastFrame=now;
+ const R=battleRenderer;beginRender(R);const {pv,theta}=sceneMatrices(R,'battle');R.pv=pv;R.hueShift=0;
+ // This is the active renderer (the later skin renderer overrides the legacy one).
+ // Draw the arena here so it cannot be lost when the 3D layer is composited.
+ drawMesh(R,getBox(R,18,.12,18),matT(0,-.13,0),pv,'#247f89');
+ for(let p=-8;p<=8;p+=1){
+  drawMesh(R,getBox(R,18,.012,.025),matT(0,-.055,p),pv,'#65b9b2');
+  drawMesh(R,getBox(R,.025,.012,18),matT(p,-.055,0),pv,'#65b9b2');
+ }
+ for(const [x,y,rad] of obstacles){
+  const ox=(x-450)*.02,oz=(y-450)*(.02/Math.sin(theta));
+  drawMesh(R,getCylinder(R,rad*.02,rad*.018,.48,16),matT(ox,.24,oz),pv,'#547f70');
+  drawMesh(R,getCylinder(R,rad*.014,rad*.014,.035,16),matT(ox,.49,oz),pv,'#a4c6a1');
+ }
+ for(let i=0;i<fighters.length;i++){
+  const f=fighters[i];if(!f.alive)continue;
+  const wx=(f.x-450)*.02,wz=(f.y-450)*(.02/Math.sin(theta));
+  const yaw=Math.atan2(Math.cos(f.angle||0),Math.sin(f.angle||0)/Math.sin(theta));
+  const bob=Math.sin(time*3+i*.8)*.025;
+  const b={...f.b,skinId:f.player?currentSkin(f.b.id).id:'default',skinHue:f.player?skinHueFor(f.b.id):0};
+  const root=matMul(matT(wx,bob,wz),matMul(matRY(yaw),matS(.43)));
+  R.hueShift=b.skinHue;drawCharacter(R,b,time+i*.27,root,false,f.flash>0);R.hueShift=0;
+  if(f.player)drawSkinEffect(R,f.b.id,time+i*.27,root);
+ }
+ R.hueShift=0;
+};
 characterArt=function(b){const src=portraitSrc(b);return src?`<img class="brawlerArt" src="${src}" alt="${b.name} 3D character model">`:`<div class="brawlerFallback">${b.emoji}</div>`};
 // Wrap the existing lobby and quest renderers with the new wallet/progression data.
 const legacyRenderLobby=renderLobby;renderLobby=function(){legacyRenderLobby();renderWallet();renderDaily()};
