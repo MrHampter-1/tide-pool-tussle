@@ -75,6 +75,11 @@ input,select{width:100%;padding:10px 11px;border:1px solid #60b8b8;border-radius
 
 .prestigeTitleCard{margin:12px 0;padding:14px;border:1px solid #6ccbc477;border-radius:14px;background:linear-gradient(135deg,#0b5368,#172e56)}.prestigeTitleCard h3{margin:5px 0;color:#f8df91;font-size:1.25rem;letter-spacing:.03em}
 #accountModal{position:fixed;inset:0;background:#001923d9;z-index:10000;display:none;align-items:center;justify-content:center;padding:18px}#accountModal.open{display:flex}.accountBox{width:min(440px,100%);background:linear-gradient(160deg,#116477,#07384a);border:2px solid #49c7c5;border-radius:18px;padding:22px;box-shadow:0 18px 55px #00131dcc}.accountBox h2{margin-top:0}.accountBox input{width:100%;padding:12px;border-radius:10px;border:1px solid #68c9c7;margin:6px 0 12px;background:#f1fffb;color:#123}.accountActions{display:flex;gap:8px;flex-wrap:wrap}.accountHint{font-size:12px;color:#c6e9e5;line-height:1.45}.accountStatus{padding:9px;border-radius:9px;background:#063849;margin:10px 0;font-size:13px;min-height:36px}
+
+/* Compact the Real Game lobby character preview and remove unused vertical space. */
+.hero{min-height:0;justify-content:flex-start;padding:8px 12px 12px}
+.heroModelFrame{height:200px;margin:0 auto 0;flex:none}
+@media(max-width:580px){.hero{min-height:0;padding:6px 9px 10px}.heroModelFrame{height:185px}}
 </style>
 </head>
 <body>
@@ -434,7 +439,7 @@ function renderBattle3D(fighters,time){
 }
 function portraitSrc(b){if(modelThumbs[b.id])return modelThumbs[b.id];const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><text x="128" y="184" font-size="150" text-anchor="middle">${b.emoji}</text></svg>`;return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
 function makeModelThumbnails(){if(!thumbRenderer)return;const temp=document.createElement('canvas');temp.width=256;temp.height=256;const ctx=temp.getContext('2d');for(const b of brawlers){renderPreview(thumbRenderer,b.id,0);ctx.clearRect(0,0,256,256);ctx.drawImage(thumbRenderer.canvas,0,0,256,256);modelThumbs[b.id]=temp.toDataURL('image/png')}}
-function setup3D(){try{$('hero3d').width=480;$('hero3d').height=390;heroRenderer=makeRenderer($('hero3d'));thumbRenderer=makeRenderer($('modelRenderBuffer'));battleRenderer=makeRenderer($('battle3d'));if(heroRenderer&&thumbRenderer&&battleRenderer){makeModelThumbnails();heroAnimId=requestAnimationFrame(renderHeroLoop);return true}}catch(err){console.warn('3D setup fallback:',err)}
+function setup3D(){try{$('hero3d').width=480;$('hero3d').height=300;heroRenderer=makeRenderer($('hero3d'));thumbRenderer=makeRenderer($('modelRenderBuffer'));battleRenderer=makeRenderer($('battle3d'));if(heroRenderer&&thumbRenderer&&battleRenderer){makeModelThumbnails();heroAnimId=requestAnimationFrame(renderHeroLoop);return true}}catch(err){console.warn('3D setup fallback:',err)}
   $('hero3d').style.display='none';$('heroEmoji').innerHTML=characterArt(brawlers[selected]);$('battle3d').style.display='none';return false}
 function characterArt(b){const src=portraitSrc(b);return src?`<img class="brawlerArt" src="${src}" alt="${b.name} 3D character model">`:`<div class="brawlerFallback">${b.emoji}</div>`}
 function saveProfile(){try{Object.assign(profile,{selected,levels,pearls,strength,crystals,gearUnlocked,equippedGear,passXP,passTier,passOwned,claimed:[...claimed],quests:questProgress,questDone:[...questDone]});localStorage.setItem('tidePoolTussleProfile',JSON.stringify(profile));if(currentAccount&&supabaseClient){clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(async()=>{try{const {error}=await supabaseClient.from('player_saves').upsert({user_id:currentAccount.id,save_data:profile,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)console.warn('Cloud save failed',error.message)}catch(e){console.warn('Cloud save failed',e)}},1200)}}catch(e){console.warn('Profile save failed',e)}}
