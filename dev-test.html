@@ -742,12 +742,11 @@ const legacyFinishMatch=finishMatch;finishMatch=function(won){
  if(player){
   profile.stats.matches++;profile.stats.kos+=g.kos;
   if(won){profile.stats.wins++;ensureDailyOysters();profile.dailyWins.wins=Math.min(6,(profile.dailyWins.wins||0)+1);}
-  ensureDaily();profile.dailyWins.wins=(profile.dailyWins.wins||0)+(won?1:0);
   profile.stats.unlocks=profile.ownedBrawlers.length;
  }
  legacyFinishMatch(won);
  $('endText').textContent='You placed #'+placement+'. '+(won?'Top 4 finish — Victory!':'5th place or lower — Defeat!')+' Match complete: no resources are awarded for matches. Earn resources from Drops and the Tide Pass. KOs count toward stats and quests only.';
- renderWallet();saveProfile();renderAchievements();renderDaily();renderClamRoad();renderPrestige();renderLobby();
+ renderWallet();saveProfile();renderAchievements();renderDailyOysters();renderClamRoad();renderPrestige();renderLobby();
 };
 // Keep Character Road mystery intact: bots are selected only from already discovered brawlers.
 // Battle cards show the profile identity/title while still displaying each fighter's own character.
