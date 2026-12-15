@@ -158,7 +158,7 @@
     user=next||null;
     const accountBtn=$('tptSocialAccount');if(accountBtn)accountBtn.textContent=user?'ONLINE: '+profileName():'ONLINE ACCOUNT';
     if(window.tptCurrentUser&&window.tptCurrentUser()?.id!==user?.id){/* Real Game auth is the source of truth. */}
-    if(!user){activeTribe=null;renderFeed('tptLobbyChatFeed',[]);renderFeed('tptTribeChatFeed',[]);const s=$('tptSocialStatus');if(s)s.textContent='Sign in to use online social features.';return}
+    if(!user){if(presenceChannel){await client.removeChannel(presenceChannel);presenceChannel=null}activeTribe=null;renderFeed('tptLobbyChatFeed',[]);renderFeed('tptTribeChatFeed',[]);const s=$('tptSocialStatus');if(s)s.textContent='Sign in to use online social features.';return}
     await ensureSocialProfile();await setupPresence();await loadLobbyChat();await loadFriends();await loadTribe();
   }
   function bind(){
