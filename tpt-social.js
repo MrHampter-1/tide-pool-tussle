@@ -161,6 +161,21 @@
     if(!user){if(presenceChannel){await client.removeChannel(presenceChannel);presenceChannel=null}activeTribe=null;renderFeed('tptLobbyChatFeed',[]);renderFeed('tptTribeChatFeed',[]);const s=$('tptSocialStatus');if(s)s.textContent='Sign in to use online social features.';return}
     await ensureSocialProfile();await setupPresence();await loadLobbyChat();await loadFriends();await loadTribe();
   }
+  // Shield active chat fields from any game-level keyboard shortcuts.
+  // Use both the event path and activeElement so typing remains safe even if
+  // the browser reports a retargeted event during focus changes.
+  function protectChatTyping(){
+    const isChatField=node=>!!(node&&node.nodeType===1&&node.matches&&node.matches('#tptLobbyChatInput,#tptTribeChatInput'));
+    const isChatEvent=e=>{
+      const active=document.activeElement;
+      if(isChatField(active))return true;
+      const path=typeof e.composedPath==='function'?e.composedPath():[e.target];
+      return path.some(isChatField);
+    };
+    ['keydown','keyup'].forEach(type=>window.addEventListener(type,e=>{
+      if(isChatEvent(e))e.stopImmediatePropagation();
+    },true));
+  }
   function bind(){
     addAccountUI();mountUI();
     $('tptLobbyChatForm')?.addEventListener('submit',e=>{e.preventDefault();sendMessage('lobby',$('tptLobbyChatInput').value,null)});
@@ -172,6 +187,7 @@
     if($('tptTribeChatForm')&&!$('tptTribeChatInput')){const inp=document.createElement('input');inp.id='tptTribeChatInput';inp.maxLength=240;inp.placeholder='Write a tribe message…';$('tptTribeChatForm').prepend(inp)}
   }
   async function start(){
+    protectChatTyping();
     bind();
     const {data:{session}}=await client.auth.getSession();user=session?.user||null;
     if(window.tptCurrentUser){const real=window.tptCurrentUser();if(real)user=real}
