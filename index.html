@@ -686,9 +686,6 @@ document.addEventListener('click',function(e){
   e.preventDefault();e.stopPropagation();
   try{startMatch()}catch(err){console.error('Showdown launch failed:',err);toast('Showdown could not start: '+(err&&err.message?err.message:'unknown error'))}
 },true);
-setup3D();renderLobby();renderWallet();renderQuests();
-renderDaily();renderCharacterRoad();renderClamRoad();renderProfile();renderSocial();renderAchievements();
-
 function accountMessage(message){$('accountStatus').textContent=message}
 function openAccount(){ $('accountModal').classList.add('open'); $('accountEmail').focus(); }
 function closeAccount(){ $('accountModal').classList.remove('open'); }
