@@ -206,24 +206,24 @@ const bioFragments={
  byte:['Far beneath an old pier, a forgotten arcade cabinet flickered back to life.','A digital guardian stepped out of its glowing screen, carrying a world of pixel patterns.','The ocean became one enormous adventure for the new keeper of the deep-sea arcade.'],inkwell:['A curious mapmaker lived beside a quiet tide pool.','Every map hid a secret shortcut, a playful trick, or a surprise.','Now this clever eight-armed friend uses those tricks to protect the reef.'],punch:['A young mantis shrimp practiced punches on drifting bubbles.','One mighty hit sent a shell tumbling across the sand.','Now the reef knows this determined fighter as Punch.']
 };
 const clamMilestones=[
- {at:100,label:'First Shell Trophy',reward:'100 Seashells',type:'seashells',amount:100},
- {at:250,label:'Pearl Pouch',reward:'150 Pearls',type:'pearls',amount:150},
- {at:500,label:'Reef Supplies',reward:'100 Strength Tokens',type:'strength',amount:100},
- {at:900,label:'Crystal Cache',reward:'75 Crystals',type:'crystals',amount:75},
- {at:1400,label:'Collector’s Reserve',reward:'250 Seashells',type:'seashells',amount:250},
- {at:2200,label:'Veteran’s Trove',reward:'250 Pearls',type:'pearls',amount:250},
- {at:3500,label:'Legend of the Lagoon',reward:'200 Crystals',type:'crystals',amount:200}
+ {at:100,label:'First Shell Trophy',reward:'Shell Trophy title',type:'title',amount:'Shell Trophy'},
+ {at:250,label:'Pearl Pouch',reward:'Pearl Collector title',type:'title',amount:'Pearl Collector'},
+ {at:500,label:'Reef Supplies',reward:'Reef Regular title',type:'title',amount:'Reef Regular'},
+ {at:900,label:'Crystal Cache',reward:'Crystal Seeker title',type:'title',amount:'Crystal Seeker'},
+ {at:1400,label:'Collector’s Reserve',reward:'Reef Hoarder title',type:'title',amount:'Reef Hoarder'},
+ {at:2200,label:'Veteran’s Trove',reward:'Lagoon Veteran title',type:'title',amount:'Lagoon Veteran'},
+ {at:3500,label:'Legend of the Lagoon',reward:'Legend of the Lagoon title',type:'title',amount:'Legend of the Lagoon'}
 ];
 const achievementDefs=[
- {id:'first-match',name:'Into the Tide',desc:'Finish your first match.',stat:'matches',goal:1,reward:'50 Pearls',type:'pearls',amount:50},
- {id:'five-matches',name:'Regular at the Reef',desc:'Finish five matches.',stat:'matches',goal:5,reward:'100 Seashells',type:'seashells',amount:100},
- {id:'ten-kos',name:'Reef Rumbler',desc:'Earn ten KOs.',stat:'kos',goal:10,reward:'100 Strength Tokens',type:'strength',amount:100},
- {id:'first-win',name:'Top of the Tide',desc:'Win a Showdown match.',stat:'wins',goal:1,reward:'75 Pearls',type:'pearls',amount:75},
- {id:'two-brawlers',name:'Growing Roster',desc:'Unlock two brawlers.',stat:'unlocks',goal:2,reward:'100 Seashells',type:'seashells',amount:100},
- {id:'five-brawlers',name:'Full Tide Pool',desc:'Unlock all six current brawlers.',stat:'unlocks',goal:6,reward:'150 Crystals',type:'crystals',amount:150},
+ {id:'first-match',name:'Into the Tide',desc:'Finish your first match.',stat:'matches',goal:1,reward:'First Wave title',type:'title',amount:'First Wave'},
+ {id:'five-matches',name:'Regular at the Reef',desc:'Finish five matches.',stat:'matches',goal:5,reward:'Reef Regular title',type:'title',amount:'Reef Regular'},
+ {id:'ten-kos',name:'Reef Rumbler',desc:'Earn ten KOs.',stat:'kos',goal:10,reward:'Reef Rumbler title',type:'title',amount:'Reef Rumbler'},
+ {id:'first-win',name:'Top of the Tide',desc:'Win a Showdown match.',stat:'wins',goal:1,reward:'Top of the Tide title',type:'title',amount:'Top of the Tide'},
+ {id:'two-brawlers',name:'Growing Roster',desc:'Unlock two brawlers.',stat:'unlocks',goal:2,reward:'Growing Roster title',type:'title',amount:'Growing Roster'},
+ {id:'five-brawlers',name:'Full Tide Pool',desc:'Unlock all six current brawlers.',stat:'unlocks',goal:6,reward:'Full Tide Pool title',type:'title',amount:'Full Tide Pool'},
  {id:'first-prestige',name:'A New Current',desc:'Reach Prestige 1 with any brawler.',stat:'prestige',goal:1,reward:'Reef Veteran title',type:'title',amount:'Reef Veteran'},
- {id:'clam-500',name:'Clam Collector',desc:'Earn 500 lifetime Clams.',stat:'clams',goal:500,reward:'100 Pearls',type:'pearls',amount:100},
- {id:'all-abilities',name:'Tactical Tide',desc:'Choose a Tide Trick and Pearl Power for every brawler you own.',stat:'loadouts',goal:6,reward:'100 Seashells',type:'seashells',amount:100},
+ {id:'clam-500',name:'Clam Collector',desc:'Earn 500 lifetime Clams.',stat:'clams',goal:500,reward:'Clam Collector title',type:'title',amount:'Clam Collector'},
+ {id:'all-abilities',name:'Tactical Tide',desc:'Choose a Tide Trick and Pearl Power for every brawler you own.',stat:'loadouts',goal:6,reward:'Tactical Tide title',type:'title',amount:'Tactical Tide'},
  {id:'skin-owner',name:'Style of the Sea',desc:'Unlock a non-default skin.',stat:'skins',goal:1,reward:'Coral Collector title',type:'title',amount:'Coral Collector'}
 ];
 const skinThemes={
@@ -738,12 +738,10 @@ const legacyRenderLobby=renderLobby;renderLobby=function(){legacyRenderLobby();r
 const legacyFinishMatch=finishMatch;finishMatch=function(won){
  const g=game,player=g?.fighters?.[0],placement=g?.placement||(won?1:10);
  if(player){
-  const id=player.b.id,p=profile.prestige[id]||0,earned=Math.max(2,10-p*2)+(won?5:0);
-  profile.brawlerClams[id]=(profile.brawlerClams[id]||0)+earned;profile.totalClams+=earned;
-  profile.seashells+=35+(won?15:0);
-  pearls+=Math.round((10+(won?10:0))*((profile.equippedRelics[id]||[]).includes(6)?1.2:1));
-  strength+=5;profile.stats.matches++;profile.stats.kos+=g.kos;
-  if(won)profile.stats.wins++;ensureDaily();profile.dailyWins.wins=(profile.dailyWins.wins||0)+(won?1:0);profile.stats.unlocks=profile.ownedBrawlers.length;
+  profile.stats.matches++;profile.stats.kos+=g.kos;
+  if(won)profile.stats.wins++;
+  ensureDaily();profile.dailyWins.wins=(profile.dailyWins.wins||0)+(won?1:0);
+  profile.stats.unlocks=profile.ownedBrawlers.length;
  }
  legacyFinishMatch(won);
  $('endText').textContent='You placed #'+placement+'. '+(won?'Top 4 finish — Victory!':'5th place or lower — Defeat!')+' Match complete: no resources are awarded for matches. Earn resources from Drops and the Tide Pass. KOs count toward stats and quests only.';
