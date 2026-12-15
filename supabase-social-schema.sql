@@ -232,6 +232,20 @@ create policy "users submit chat reports" on public.chat_reports for insert to a
 drop policy if exists "users view own chat reports" on public.chat_reports;
 create policy "users view own chat reports" on public.chat_reports for select to authenticated using (reporter_id=auth.uid());
 
+-- Explicit API privileges for Supabase client roles (RLS still controls each row).
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.social_profiles to authenticated;
+grant select, insert, update, delete on public.friend_requests to authenticated;
+grant select, delete on public.friendships to authenticated;
+grant select, insert, update on public.tribes to authenticated;
+grant select, insert, delete on public.tribe_members to authenticated;
+grant select, insert, delete on public.user_blocks to authenticated;
+grant select, insert on public.chat_messages to authenticated;
+grant usage, select on sequence public.chat_messages_id_seq to authenticated;
+grant select, insert on public.chat_reports to authenticated;
+grant execute on function public.tpt_is_tribe_member(uuid) to authenticated;
+grant execute on function public.tpt_is_blocked(uuid) to authenticated;
+
 -- Enable realtime delivery for the chat feed.
 do $$
 begin
