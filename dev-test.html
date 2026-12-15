@@ -432,7 +432,7 @@ function drawCharacter(R,b,time,root,detail=true,flash=false){
    if(detail){P(p2[0],p2[1],p2[2]+.045,.075,.075,.065,k%2?'#e7caff':'#a2f5ef');}
   }
   // Two brighter face-framing curls sit in front of the mane.
-  for(let side of [-1,1]){
+  if(!miku)for(let side of [-1,1]){
    const sway=Math.sin(time*2.2+side)*.07;
    L([side*.32,2.13+bob,.31],[side*.49,1.89+bob,.35],.085,'#8e5bd0');
    L([side*.49,1.89+bob,.35],[side*.52+sway,1.56+bob,.38],.07,'#69dfe9');
