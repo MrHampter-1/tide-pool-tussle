@@ -725,6 +725,7 @@ document.addEventListener('click',function(e){
 },true);
 setup3D();renderLobby();renderWallet();renderQuests();
 renderDaily();renderCharacterRoad();renderClamRoad();renderProfile();renderSocial();renderAchievements();
+window.tptGameProfile=()=>profile;window.tptShowScreen=showScreen;
 
 // Dev commands are deliberately exposed only in this separate test build.
 (function installTPTDevTools(){
@@ -893,4 +894,6 @@ renderDaily();renderCharacterRoad();renderClamRoad();renderProfile();renderSocia
   write('Dev tools ready. Your normal game save is isolated. Type help for commands.');
 })();
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="tpt-social.js"></script>
 </body></html>
