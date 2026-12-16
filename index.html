@@ -239,8 +239,6 @@ profile.stats={matches:0,wins:0,kos:0,...(profile.stats||{})};
 profile.clamClaims=Array.isArray(profile.clamClaims)?profile.clamClaims:[];
 profile.achievementClaims=Array.isArray(profile.achievementClaims)?profile.achievementClaims:[];
 profile.stats.unlocks=profile.ownedBrawlers.length;
-for(const [i,m] of clamMilestones.entries())if(profile.clamClaims.includes(i)&&m.type==='title')addTitle(m.amount);
-for(const a of achievementDefs)if(profile.achievementClaims.includes(a.id)&&a.type==='title'&&achievementValue(a.stat)>=a.goal)addTitle(a.amount);
 profile.loadouts=profile.loadouts&&typeof profile.loadouts==='object'?profile.loadouts:{};
 profile.unlockedRelics=Array.isArray(savedProfile?.unlockedRelics)?savedProfile.unlockedRelics:Array.from({length:Math.max(1,Math.min(8,Number(savedProfile?.gearUnlocked)||1))},(_,i)=>i);
 profile.equippedRelics=profile.equippedRelics&&typeof profile.equippedRelics==='object'?profile.equippedRelics:{};
@@ -253,6 +251,8 @@ profile.earnedTitles=Array.isArray(profile.earnedTitles)?profile.earnedTitles:['
 const obsoletePrestigeTitles=new Set(['Tidal Rookie','Current Captain','Abyss Ace','Lagoon Legend','Prestige Master']);
 profile.earnedTitles=profile.earnedTitles.filter(t=>!obsoletePrestigeTitles.has(t)&&!/^.+ Prestige \d+$/i.test(String(t)));
 for(const b of brawlers){for(let i=0;i<Math.min(5,Number(profile.prestige[b.id])||0);i++){const title=prestigeTitleFor(b.id,i);if(title&&!profile.earnedTitles.includes(title))profile.earnedTitles.push(title)}}
+for(const [i,m] of clamMilestones.entries())if(profile.clamClaims.includes(i)&&m.type==='title')addTitle(m.amount);
+for(const a of achievementDefs)if(profile.achievementClaims.includes(a.id)&&a.type==='title'&&achievementValue(a.stat)>=a.goal)addTitle(a.amount);
 profile.friends=Array.isArray(profile.friends)?profile.friends:[];
 profile.tribe=profile.tribe||null;
 profile.dailyWins=profile.dailyWins&&typeof profile.dailyWins==='object'?profile.dailyWins:{date:'',wins:0,claims:[]};
