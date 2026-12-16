@@ -771,7 +771,7 @@ function showOysterReveal(o,done){
  modal.classList.add('show');shell.textContent='🦪';shell.className='';reward.textContent='';hint.textContent='Tap the Oyster to shake it!';
  let opened=false;
  shell.onclick=()=>{if(opened)return;opened=true;shell.classList.remove('shake');void shell.offsetWidth;shell.classList.add('shake');setTimeout(()=>{shell.textContent='✨';shell.className='open';const r=done();reward.textContent=r.label;hint.textContent='Tap anywhere on the card to close.';},560)};
- modal.onclick=e=>{if(e.target===modal||e.target.closest('.oysterBox')&&opened){modal.classList.remove('show');modal.onclick=null;renderDaily();renderPass();renderWallet();}};
+ modal.onclick=e=>{if(e.target===modal||(reward.textContent&&e.target.closest('.oysterBox'))){modal.classList.remove('show');modal.onclick=null;renderDaily();renderPass();renderWallet();}};
 }
 function collectOyster(o){
  const reward=dailyOysterReward(o.tier);o.claimed=true;o.reward=reward;
