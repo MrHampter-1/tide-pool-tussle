@@ -339,18 +339,56 @@ function partBox(R,pv,root,x,y,z,w,h,d,color,rot=[0,0,0]){scenePart(R,pv,root,ge
 function partCylinder(R,pv,root,x,y,z,rb,rt,h,color,rot=[0,0,0]){scenePart(R,pv,root,getCylinder(R,rb,rt,h),x,y,z,color,rot[0],rot[1],rot[2])}
 function partTorus(R,pv,root,x,y,z,major,minor,color,rot=[0,0,0]){scenePart(R,pv,root,getTorus(R,major,minor),x,y,z,color,rot[0],rot[1],rot[2])}
 function partStar(R,pv,root,x,y,z,size,color,rot=[0,0,0]){scenePart(R,pv,root,getStar(R,size,size*.47,.075),x,y,z,color,rot[0],rot[1],rot[2])}
+function getMantaFin(R,side=1){
+ return cachedMesh(R,`manta-fin-sculpted-${side}`,()=>{
+  const p=[],n=[],idx=[],nu=30,nv=16;
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const point=(u,v,layer)=>{
+   // A swept pectoral fin with a broad shoulder, curved leading edge,
+   // gently scooped trailing edge and a soft, tapered outer tip.
+   const x=.29+.70*u+.018*Math.sin(Math.PI*u)*(v-.5);
+   const leading=.12+.12*Math.sin(Math.PI*u*.90)+.018*u;
+   const chord=(.29*(1-u)+.16*Math.sin(Math.PI*u))*Math.pow(1-u,.55)+.012;
+   const y=leading-chord*(1-v)+.012*Math.sin(Math.PI*u)*Math.sin(Math.PI*v);
+   const z=.025+.055*Math.sin(Math.PI*u)*Math.sin(Math.PI*v)+.015*Math.sin(Math.PI*u)*(v-.5);
+   const thickness=(.016+.052*Math.sin(Math.PI*u)*Math.sin(Math.PI*v))*(.70+.30*(1-u));
+   return [side*x,y,z+layer*thickness*.5];
+  };
+  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const normalAt=(u,v,layer)=>{
+   const e=.001;
+   const du=point(clamp(u+e,0,1),v,layer).map((q,k)=>q-point(clamp(u-e,0,1),v,layer)[k]);
+   const dv=point(u,clamp(v+e,0,1),layer).map((q,k)=>q-point(u,clamp(v-e,0,1),layer)[k]);
+   const factor=side*(layer<0?-1:1);
+   return vecNorm(cross(du,dv).map(q=>q*factor));
+  };
+  for(const layer of [1,-1]){
+   const base=p.length/3;
+   for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){
+    const u=i/nu,v=j/nv;p.push(...point(u,v,layer));n.push(...normalAt(u,v,layer));
+   }
+   for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){
+    const a=base+i*(nv+1)+j,b=a+nv+1,c=a+1,d=b+1;
+    if(layer>0)idx.push(a,b,c,b,d,c);else idx.push(a,c,b,b,c,d);
+   }
+  }
+  const addEdge=(u0,v0,u1,v1)=>{
+   const topA=point(u0,v0,1),topB=point(u1,v1,1),bottomB=point(u1,v1,-1),bottomA=point(u0,v0,-1);
+   const tangent=topB.map((q,k)=>q-topA[k]),thickness=bottomA.map((q,k)=>q-topA[k]),nn=vecNorm(cross(tangent,thickness)),base=p.length/3;
+   for(const q of [topA,topB,bottomB,bottomA]){p.push(...q);n.push(...nn)}
+   idx.push(base,base+1,base+2,base,base+2,base+3);
+  };
+  // Seal both curved edges and the outer tip. The inner edge is buried in the body.
+  for(let i=0;i<nu;i++){addEdge(i/nu,0,(i+1)/nu,0);addEdge(i/nu,1,(i+1)/nu,1)}
+  for(let j=0;j<nv;j++)addEdge(1,j/nv,1,(j+1)/nv);
+  return {p,n,i:idx};
+ });
+}
 function partFin(R,pv,root,side,color,detail,time=0){
- // Shorter manta pectoral fins: broad at the shoulder, gently curved, and tapered.
- const bezier=(a,c1,c2,b,steps=16)=>{const out=[];for(let k=0;k<=steps;k++){const t=k/steps,u=1-t;out.push([u*u*u*a[0]+3*u*u*t*c1[0]+3*u*t*t*c2[0]+t*t*t*b[0],u*u*u*a[1]+3*u*u*t*c1[1]+3*u*t*t*c2[1]+t*t*t*b[1]])}return out};
- const fit=pts=>pts.map(([x,y])=>[.28+(x-.28)*.56,y*.72]);
- const mirror=pts=>pts.map(([x,y])=>[x*side,y]);
- const leading=fit(bezier([.28,.12],[.68,.27],[1.05,.39],[1.48,.28],20));
- const trailing=fit(bezier([1.48,.28],[1.18,-.07],[.72,-.34],[.20,-.22],20));
- const pts=mirror([...leading,...trailing.slice(1,-1)]);
- const flap=Math.sin(time*2.5+side)*.012;
- const rotation=side*(.01+flap);
- scenePart(R,pv,root,getPoly(R,`manta-fin-short-${side}`,pts,.17),0,1.25,0,color,0,0,rotation);
- // No separate aqua fin pieces: the wing remains one clean, continuous mesh.
+ // Sculpted, rounded manta pectoral fin; no detached aqua decorations.
+ const flap=Math.sin(time*2.15)*.012;
+ const rotation=side*(.008+flap);
+ scenePart(R,pv,root,getMantaFin(R,side),0,1.20,0,color,0,0,rotation);
 }
 function partSegment(R,pv,root,a,b,r,color){const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],len=Math.hypot(dx,dy,dz),mid=[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2],rx=Math.acos(Math.max(-1,Math.min(1,dy/(len||1)))),ry=Math.atan2(dx,dz);partCylinder(R,pv,root,mid[0],mid[1],mid[2],r,r,len,color,[rx,ry,0]);partSphere(R,pv,root,a[0],a[1],a[2],r*1.04,r*1.04,r*1.04,color);partSphere(R,pv,root,b[0],b[1],b[2],r*1.04,r*1.04,r*1.04,color)}
 function drawCharacter(R,b,time,root,detail=true,flash=false){
@@ -365,7 +403,7 @@ function drawCharacter(R,b,time,root,detail=true,flash=false){
   const body=flash?'#ffffff':'#163d80',wing=flash?'#ffffff':'#123e74';
   partFin(R,pv,root,-1,wing,detail,time);partFin(R,pv,root,1,wing,detail,time);
   // Rounded shoulders blend the wings into the body instead of reading as flat triangles.
-  P(-.47,1.25+bob,.02,.34,.25,.31,wing);P(.47,1.25+bob,.02,.34,.25,.31,wing);
+  P(-.46,1.25+bob,-.015,.29,.22,.28,wing);P(.46,1.25+bob,-.015,.29,.22,.28,wing);
   // Aqua fin detail is now a single flush inlay generated by partFin().
   // Main head and pale aqua underside.
   P(0,1.25+bob,.14,.59,.57,.55,body);
