@@ -751,34 +751,38 @@ $('play').onclick=()=>startMatch();$('passBtn').onclick=()=>showScreen('pass');$
 document.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>showScreen(x.dataset.go));
 const spawnPoints=[[450,105],[650,145],[790,330],[760,620],[600,790],[300,790],[130,620],[110,330],[250,145],[450,450]];
 const obstacles=[[300,300,52],[600,300,48],[450,500,62],[280,650,43],[650,650,45]];
-function fighter(i,isPlayer=false){const owned=profile.ownedBrawlers.map(id=>brawlers.findIndex(b=>b.id===id)).filter(x=>x>=0);let bi=isPlayer?selected:(owned.length?owned[(i-1)%owned.length]:(i+1)%brawlers.length),b=brawlers[bi],sp=spawnPoints[i],lv=isPlayer?levels[bi]:1,load=profile.loadouts[b.id]||{trick:0,pearl:0},relics=isPlayer?(profile.equippedRelics[b.id]||[0]):[];return {x:sp[0],y:sp[1],vx:0,vy:0,r:22,hp:b.hp+(lv-1)*150,max:b.hp+(lv-1)*150,bi,b,player:isPlayer,alive:true,cd:0,ammo:3,reloadTimer:0,super:0,gadget:2,angle:0,botThink:isPlayer?0:Math.random()*.35,aiTarget:null,aiAimOffset:0,botFireDelay:.6+Math.random()*.8,gear:isPlayer?(relics[0]??-1):-1,relics,loadout:load,pearlEffect:(abilityKits[b.id]?.pearls?.[load.pearl]?.effect||null),skinHue:isPlayer?skinHueFor(b.id):0,flash:0,moving:0,attackAnim:0,superAnim:0,shieldTime:0,shieldFactor:1}}
+function rollBotPowerLevel(playerLevel){const base=Math.max(1,Math.min(11,Math.floor(Number(playerLevel)||1))),low=Math.max(1,base-2),high=Math.min(11,base+2);return low+Math.floor(Math.random()*(high-low+1))}
+function fighter(i,isPlayer=false,forcedBotLevel=null){const owned=profile.ownedBrawlers.map(id=>brawlers.findIndex(b=>b.id===id)).filter(x=>x>=0);let bi=isPlayer?selected:(owned.length?owned[(i-1)%owned.length]:(i+1)%brawlers.length),b=brawlers[bi],sp=spawnPoints[i],lv=isPlayer?levels[bi]:(forcedBotLevel??rollBotPowerLevel(levels[selected])),load=profile.loadouts[b.id]||{trick:0,pearl:0},relics=isPlayer?(profile.equippedRelics[b.id]||[0]):[];return {x:sp[0],y:sp[1],vx:0,vy:0,r:22,hp:b.hp+(lv-1)*150,max:b.hp+(lv-1)*150,bi,b,level:lv,player:isPlayer,alive:true,cd:0,ammo:3,reloadTimer:0,super:0,gadget:2,angle:0,botThink:isPlayer?0:Math.random()*.35,aiTarget:null,aiAimOffset:0,botFireDelay:.6+Math.random()*.8,gear:isPlayer?(relics[0]??-1):-1,relics,loadout:load,pearlEffect:(abilityKits[b.id]?.pearls?.[load.pearl]?.effect||null),skinHue:isPlayer?skinHueFor(b.id):0,flash:0,moving:0,attackAnim:0,superAnim:0,shieldTime:0,shieldFactor:1}}
 function startMatch(){
-matchNo++;let fighters=Array.from({length:10},(_,i)=>fighter(i,i===0));game={fighters,bullets:[],fx:[],time:0,ring:620,started:false,over:false,kos:0};showScreen('battle');$('end').classList.remove('show');$('intro').classList.add('show');
-$('battleCards').innerHTML=fighters.map((f,i)=>`<div class="battlecard"><div class="emoji">${characterArt(f.b)}</div><b>${f.player?'YOU':`BOT ${i}`}</b><small>${f.b.name}</small><small>Power ${f.player?levels[f.bi]:1}</small><small>${f.player&&passOwned==='premium'?'🌟 TIDEMASTER':''}</small></div>`).join('');
+matchNo++;
+// One roll per match: 1e-14 probability = 0.000000000001% (1 in 100 trillion).
+const level12BotIndex=Math.random()<1e-14?1+Math.floor(Math.random()*9):-1;
+let fighters=Array.from({length:10},(_,i)=>fighter(i,i===0,i===level12BotIndex?12:null));game={fighters,bullets:[],fx:[],time:0,ring:620,started:false,over:false,kos:0};showScreen('battle');$('end').classList.remove('show');$('intro').classList.add('show');
+$('battleCards').innerHTML=fighters.map((f,i)=>`<div class="battlecard"><div class="emoji">${characterArt(f.b)}</div><b>${f.player?'YOU':`BOT ${i}`}</b><small>${f.b.name}</small><small>${f.level===12?'🌌 ELUSIVE · POWER 12':'Power '+f.level}</small><small>${f.player&&passOwned==='premium'?'🌟 TIDEMASTER':''}</small></div>`).join('');
 let n=3;$('countdown').textContent=n;$('gameHealth').textContent='❤️ '+fighters[0].hp;$('gameAlive').textContent='Fighters: 10';$('gameSuper').textContent='SUPER 0%';$('gameAmmo').textContent='AMMO 3/3';
 let timer=setInterval(()=>{n--;$('countdown').textContent=n>0?n:'GO!';if(n<=0){clearInterval(timer);$('intro').classList.remove('show');game.started=true;last=performance.now();if(loopId)cancelAnimationFrame(loopId);loopId=requestAnimationFrame(tick)}},1000)
 }
 function move(f,dx,dy,dt){f.moving=Math.min(1,Math.hypot(dx,dy));let l=Math.hypot(dx,dy)||1,spd=f.b.speed*((f.relics||[]).includes(0)?1.08:1)*(f.pearlEffect==='swift'?1.07:1);f.x=Math.max(25,Math.min(875,f.x+dx/l*spd*dt));f.y=Math.max(25,Math.min(875,f.y+dy/l*spd*dt));for(let [x,y,r] of obstacles){let dx=f.x-x,dy=f.y-y,d=Math.hypot(dx,dy);if(d<r+f.r){const nx=d>1e-6?dx/d:1,ny=d>1e-6?dy/d:0;f.x=x+nx*(r+f.r);f.y=y+ny*(r+f.r)}}}
 const founderFaceAtlas=new Image();founderFaceAtlas.crossOrigin='anonymous';founderFaceAtlas.src='https://raw.githubusercontent.com/MrHampter-1/tide-pool-tussle/main/assets/founder-riff-purplecliffe-faces.png';
-function shoot(f,angle){if(f.ammo<=0)return;f.attackAnim=.22;let b=f.b,n=b.shots||1,spread=b.spread||0,speed=b.projectileSpeed||480,dmg=b.damage*(f.pearlEffect==='damage'?1.08:1)*(f.player?1:.78),range=b.range*((f.pearlEffect==='range'?1.1:1)*((f.relics||[]).includes(3)?1.08:1));for(let i=0;i<n;i++){let a=angle+(i-(n-1)/2)*spread,muzzle=f.r+13;game.bullets.push({x:f.x+Math.cos(a)*muzzle,y:f.y+Math.sin(a)*muzzle,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life:range/speed,damage:dmg,owner:f,kind:f.b.id,color:f.b.color,monkeyFist:!!(f.player&&f.b.id==='punch'&&currentSkin('punch').id==='monkey'),founderFace:!!(f.player&&f.b.id==='riff'),founderFaceIndex:Math.floor(Math.random()*4),visualLift:0})}f.ammo--;f.cd=b.rate;if(f.ammo===0)f.reloadTimer=b.reload||1.4}
+function shoot(f,angle){if(f.ammo<=0)return;f.attackAnim=.22;let b=f.b,n=b.shots||1,spread=b.spread||0,speed=b.projectileSpeed||480,dmg=(b.damage+(f.player?0:Math.max(0,(f.level||1)-1)*28))*(f.pearlEffect==='damage'?1.08:1)*(f.player?1:.78),range=b.range*((f.pearlEffect==='range'?1.1:1)*((f.relics||[]).includes(3)?1.08:1));for(let i=0;i<n;i++){let a=angle+(i-(n-1)/2)*spread,muzzle=f.r+13;game.bullets.push({x:f.x+Math.cos(a)*muzzle,y:f.y+Math.sin(a)*muzzle,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life:range/speed,damage:dmg,owner:f,kind:f.b.id,color:f.b.color,monkeyFist:!!(f.player&&f.b.id==='punch'&&currentSkin('punch').id==='monkey'),founderFace:!!(f.player&&f.b.id==='riff'),founderFaceIndex:Math.floor(Math.random()*4),visualLift:0})}f.ammo--;f.cd=b.rate;if(f.ammo===0)f.reloadTimer=b.reload||1.4}
 function useSuper(f){
-if(f.super<100)return;f.super=0;f.superAnim=.72;const b=f.b,a=f.angle;
+if(f.super<100)return;f.super=0;f.superAnim=.72;const b=f.b,damage=b.damage+(f.player?0:Math.max(0,(f.level||1)-1)*28),a=f.angle;
 const add=(angle,speed,damage,life,x=f.x,y=f.y)=>{const muzzle=f.r+15;game.bullets.push({x:x+Math.cos(angle)*muzzle,y:y+Math.sin(angle)*muzzle,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life,damage,owner:f,kind:f.b.id,color:f.b.color,monkeyFist:!!(f.player&&f.b.id==='punch'&&currentSkin('punch').id==='monkey'),founderFace:!!(f.player&&f.b.id==='riff'),founderFaceIndex:Math.floor(Math.random()*4),visualLift:0})};
 if(b.superType==='dash'){
  f.x=Math.max(25,Math.min(875,f.x+Math.cos(a)*125));f.y=Math.max(25,Math.min(875,f.y+Math.sin(a)*125));
- for(let i=-1;i<=1;i++)add(a+i*.22,430,b.damage*.9,.55,f.x,f.y);
+ for(let i=-1;i<=1;i++)add(a+i*.22,430,damage*.9,.55,f.x,f.y);
 }else if(b.superType==='slam'){
- for(let i=0;i<12;i++)add(i*Math.PI/6,310,b.damage*1.5,.5);
+ for(let i=0;i<12;i++)add(i*Math.PI/6,310,damage*1.5,.5);
 }else if(b.superType==='fan'){
- for(let i=-3;i<=3;i++)add(a+i*.13,560,b.damage*.8,.72);
+ for(let i=-3;i<=3;i++)add(a+i*.13,560,damage*.8,.72);
 }else if(b.superType==='blink'){
  f.x=Math.max(25,Math.min(875,f.x+Math.cos(a)*145));f.y=Math.max(25,Math.min(875,f.y+Math.sin(a)*145));
- for(let i=0;i<8;i++)add(i*Math.PI/4,360,b.damage*1.05,.48);
+ for(let i=0;i<8;i++)add(i*Math.PI/4,360,damage*1.05,.48);
 }else if(b.superType==='tidal'){
- for(let i=-2;i<=2;i++)add(a+i*.13,475,b.damage*1.35,.9);
+ for(let i=-2;i<=2;i++)add(a+i*.13,475,damage*1.35,.9);
 }else if(b.superType==='grid'){
- for(let i=-3;i<=3;i++)add(a+i*.09,500,b.damage*1.15,.78);
-}else{for(let i=0;i<12;i++)add(i*Math.PI/6,390,b.damage*1.25,.65)}
+ for(let i=-3;i<=3;i++)add(a+i*.09,500,damage*1.15,.78);
+}else{for(let i=0;i<12;i++)add(i*Math.PI/6,390,damage*1.25,.65)}
 }
 function tick(t){if(!game||!game.started||game.over)return;let dt=Math.min(.04,(t-last)/1000);last=t;update(dt);draw();loopId=requestAnimationFrame(tick)}
 function update(dt){
