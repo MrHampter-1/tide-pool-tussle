@@ -577,9 +577,9 @@ function drawCharacter(R,b,time,root,detail=true,flash=false){
   if(detail){B(-.58,1.84+bob,.08,.16,.16,.16,'#49e6d2');B(.58,1.84+bob,.08,.16,.16,.16,'#49e6d2');}
  }
 }
-function sceneMatrices(renderer,mode){const w=renderer.canvas.width,h=renderer.canvas.height;if(mode==='battle'){const theta=Math.atan2(15,20),view=matLook([0,15,20],[0,0,0],[0,1,0]),projection=matOrtho(-9,9,9,-9,.1,80);return {pv:matMul(projection,view),theta}}const aspect=w/h,view=matLook([0,2.45,7.25],[0,1.15,0],[0,1,0]),projection=matPerspective(34*Math.PI/180,aspect,.1,50);return {pv:matMul(projection,view),theta:0}}
+function sceneMatrices(renderer,mode,previewYaw=0){const w=renderer.canvas.width,h=renderer.canvas.height;if(mode==='battle'){const theta=Math.atan2(15,20),view=matLook([0,15,20],[0,0,0],[0,1,0]),projection=matOrtho(-9,9,9,-9,.1,80);return {pv:matMul(projection,view),theta}}const aspect=w/h,radius=7.25,eye=[Math.sin(previewYaw)*radius,2.45,Math.cos(previewYaw)*radius],view=matLook(eye,[0,1.15,0],[0,1,0]),projection=matPerspective(34*Math.PI/180,aspect,.1,50);return {pv:matMul(projection,view),theta:0}}
 function beginRender(R){const gl=R.gl;gl.viewport(0,0,R.canvas.width,R.canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(R.program)}
-function renderPreview(R,id,time=0){if(!R)return;beginRender(R);const {pv}=sceneMatrices(R,'preview'),b=brawlers.find(x=>x.id===id)||brawlers[0],idleYaw=heroDragActive?0:Math.sin(time*.55)*.12,yaw=heroDragYaw+idleYaw,root=matMul(matT(0,Math.sin(time*2.4)*.035,0),matRY(yaw));R.pv=pv;drawCharacter(R,b,time,root,true,false)}
+function renderPreview(R,id,time=0){if(!R)return;beginRender(R);const {pv}=sceneMatrices(R,'preview',heroDragYaw),b=brawlers.find(x=>x.id===id)||brawlers[0],root=matT(0,Math.sin(time*2.4)*.035,0);R.pv=pv;drawCharacter(R,b,time,root,true,false)}
 function setupHeroDragControls(canvas){
  const surface=$('heroEmoji');
  const hint=$('heroDragHint');
