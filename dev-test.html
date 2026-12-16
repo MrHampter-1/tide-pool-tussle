@@ -344,15 +344,15 @@ function partFin(R,pv,root,side,color,detail,time=0){
  const bezier=(a,c1,c2,b,steps=12)=>{const out=[];for(let k=0;k<=steps;k++){const t=k/steps,u=1-t;out.push([u*u*u*a[0]+3*u*u*t*c1[0]+3*u*t*t*c2[0]+t*t*t*b[0],u*u*u*a[1]+3*u*u*t*c1[1]+3*u*t*t*c2[1]+t*t*t*b[1]])}return out};
  const mirror=pts=>pts.map(([x,y])=>[x*side,y]);
  // Starts tucked beside the head, swells into a wide wing, then ends in an upturned tip.
- const leading=bezier([.28,.17],[.72,.48],[1.38,.91],[1.98,.76],14);
- const trailing=bezier([1.98,.76],[1.55,.12],[.86,-.53],[.20,-.35],14);
+ const leading=bezier([.28,.12],[.76,.30],[1.38,.48],[1.98,.34],18);
+ const trailing=bezier([1.98,.34],[1.55,-.08],[.90,-.42],[.20,-.22],18);
  const pts=mirror([...leading,...trailing.slice(1,-1)]);
  const flap=Math.sin(time*2.5+side)*.025;
  scenePart(R,pv,root,getPoly(R,`manta-fin-silhouette-${side}`,pts,.16),0,1.25,0,color,0,0,side*(.018+flap));
  if(detail){
   // One continuous inlaid current stripe follows the fin surface so no decorative
   // beads or tip pieces appear to float beside the wing.
-  const accent=bezier([.48,.25],[.91,.54],[1.43,.78],[1.78,.73],16);
+  const accent=bezier([.48,.17],[.91,.29],[1.43,.43],[1.78,.36],18);
   const edgeA=[],edgeB=[];
   for(let k=0;k<accent.length;k++){
    const prev=accent[Math.max(0,k-1)],next=accent[Math.min(accent.length-1,k+1)];
