@@ -524,8 +524,8 @@ function renderPass(){
       if(passOwned==='none')paidAction='<small class="muted">🔒 Requires a paid pass</small>';
       else if(!po)paidAction=`<button class="small" data-paid-oyster-open="${d.id}" ${t>passTier?'disabled':''}>Claim Oyster</button>`;
       else if(po.claimed)paidAction='<small class="muted">Reward collected</small>';
-      else if(po.rolls<4)paidAction=`<button class="small" data-paid-oyster-up="${d.id}">Upgrade · ${4-po.rolls} left</button>`;
-      else paidAction=`<button class="small" data-paid-oyster-collect="${d.id}">Open Reward</button>`;
+      else if(po.rolls<4)paidAction=`<button class="small" data-paid-oyster-up="${d.id}">Tap Oyster · ${4-po.rolls} chances left</button>`;
+      else paidAction=`<button class="small" data-paid-oyster-collect="${d.id}">Reveal Reward</button>`;
       return `<div style="margin-top:9px;padding-top:8px;border-top:1px solid #ffffff30"><div class="rarity">${d.label}</div><p class="tiny">🦪 Bonus Oyster Drop</p><small class="muted">${po?(po.claimed?'Reward collected':oysterRarity(po.tier)+' rarity · '+po.rolls+'/4 upgrades'):'Paid-track bonus'}</small><br>${paidAction}</div>`;
     }).join('');
     return `<div class="tier ${done?'claimed':''}"><b>TIER ${t}</b><p class="tiny">${reward}</p><small class="muted">${isOyster?(o?o.claimed?'Reward collected':oysterRarity(o.tier)+' rarity · '+o.rolls+'/4 upgrades':'Free track Oyster'):'Free track reward'}</small><br>${action}${paid}</div>`;
@@ -777,7 +777,7 @@ function showOysterReveal(o,done){
  const modal=$('oysterReveal'),shell=$('oysterShell'),reward=$('oysterRewardText'),hint=$('oysterHint'),doneBtn=$('oysterDone');
  modal.classList.add('show');shell.textContent='🦪';shell.className='';reward.textContent='';hint.textContent='Tap the Oyster to try an upgrade!';doneBtn.style.display='none';
  let busy=false,finished=false;
- const close=()=>{modal.classList.remove('show');shell.onclick=null;shell.onkeydown=null;doneBtn.onclick=null;modal.onclick=null;renderDaily();renderPass();renderWallet();};
+ const close=()=>{modal.classList.remove('show');shell.onclick=null;shell.onkeydown=null;doneBtn.onclick=null;modal.onclick=null;if(typeof renderDailyOysters==='function')renderDailyOysters();else renderDaily();renderPass();renderWallet();};
  doneBtn.onclick=close;
  const tap=()=>{
   if(busy||finished)return;
@@ -790,10 +790,10 @@ function showOysterReveal(o,done){
     shell.textContent=upgraded?'🌟':'🦪';shell.className=upgraded?'open':'';
     reward.textContent=upgraded?'UPGRADED TO '+oysterRarity(o.tier).toUpperCase()+'!':'Stayed at '+oysterRarity(o.tier)+' rarity';
     hint.textContent=o.rolls<4?'Tap again! '+(4-o.rolls)+' upgrade '+((4-o.rolls)===1?'chance':'chances')+' left.':'All four upgrade attempts used! Tap the Oyster once more to reveal your reward.';
-    saveProfile();renderDaily();renderPass();renderWallet();
+    saveProfile();if(typeof renderDailyOysters==='function')renderDailyOysters();else renderDaily();renderPass();renderWallet();
    }else{
     const r=done();finished=true;shell.textContent='✨';shell.className='open';reward.textContent=r.label;hint.textContent='Your Oyster reward is ready!';doneBtn.style.display='inline-block';
-    renderDaily();renderPass();renderWallet();
+    if(typeof renderDailyOysters==='function')renderDailyOysters();else renderDaily();renderPass();renderWallet();
    }
    busy=false;
   },560);
