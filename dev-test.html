@@ -345,6 +345,8 @@ function drawCharacter(R,b,time,root,detail=true,flash=false){
  const P=(...args)=>partSphere(R,pv,root,...args),B=(...args)=>partBox(R,pv,root,...args),C=(...args)=>partCylinder(R,pv,root,...args),T=(...args)=>partTorus(R,pv,root,...args),S=(...args)=>partStar(R,pv,root,...args),L=(...args)=>partSegment(R,pv,root,...args);
  const pv=R.pv,white='#fff4e7',dark='#173748',black='#18283c',accent='#64e5df',bob=Math.sin(time*2.5)*.035;
  P(0,.07,0,.68,.055,.4,'#123d4c');
+ // Give Riff a taller, less pancake-like silhouette without changing other brawlers.
+ if(b.id==='riff')root=matMul(root,[.88,0,0,0,0,1.28,0,0,0,0,1,0,0,0,0,1]);
  if(b.id==='riff'){
   // Riff's refreshed hero model: a broad, sculpted manta silhouette with a
   // compact expressive face and layered explorer gear. Kept exclusive to Dev.
