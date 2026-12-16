@@ -41,7 +41,7 @@ canvas#game{display:block;width:100%;aspect-ratio:1/1;max-height:72vh;background
 
 /* Character-only WebGL presentation */
 .heroModelFrame{width:min(320px,88%);height:175px;margin:0 auto 2px;display:flex;align-items:center;justify-content:center;border-radius:0;background:transparent;filter:drop-shadow(0 14px 10px #002c3b55);animation:none}
-#hero3d{width:100%;height:100%;display:block;background:transparent}
+#hero3d{width:100%;height:100%;display:block;background:transparent;cursor:grab;touch-action:none;user-select:none}
 #miniHero{display:flex;align-items:center;justify-content:center;min-height:100px}
 #miniHeroImage{width:104px;height:104px;object-fit:contain;border:0;background:transparent;filter:drop-shadow(0 6px 5px #001c2b88)}
 .upgradePortrait{display:block;width:210px;height:205px;object-fit:contain;margin:0 auto 8px;border:0;background:transparent;filter:drop-shadow(0 8px 7px #001c2b88)}
@@ -299,6 +299,7 @@ function toast(t){$('toast').textContent=t;$('toast').style.display='block';clea
 function toggleAutoAim(){autoAimEnabled=!autoAimEnabled;const el=$('gameAimMode');if(el)el.textContent='AIM: '+(autoAimEnabled?'AUTO':'MANUAL')+' · X / WHEEL CLICK';toast(autoAimEnabled?'Auto Aim ON':'Manual Aim ON')}
 const modelThumbs={};
 let heroRenderer=null,thumbRenderer=null,battleRenderer=null,heroAnimId=0,heroClock=0,heroLastFrame=0,battleLastFrame=0;
+let heroDragActive=false,heroDragPointerId=null,heroDragLastX=0,heroDragYaw=0,heroDragReady=false;
 const GL_VERTEX=`attribute vec3 aPosition;attribute vec3 aNormal;uniform mat4 uMVP;uniform mat4 uModel;varying vec3 vNormal;varying vec3 vWorld;void main(){vec4 world=uModel*vec4(aPosition,1.0);vWorld=world.xyz;vNormal=mat3(uModel)*aNormal;gl_Position=uMVP*vec4(aPosition,1.0);}`;
 const GL_FRAGMENT=`precision mediump float;uniform vec3 uColor;varying vec3 vNormal;varying vec3 vWorld;void main(){vec3 n=normalize(vNormal);vec3 lightDir=normalize(vec3(-0.38,0.76,0.54));float diff=max(dot(n,lightDir),0.0);float rim=pow(1.0-max(dot(n,normalize(vec3(0.0,0.22,1.0))),0.0),2.0);float spec=pow(max(dot(reflect(-lightDir,n),normalize(vec3(0.0,0.35,1.0))),0.0),18.0);vec3 base=uColor*(0.39+0.62*diff)+vec3(0.10,0.19,0.22)*rim*0.34+vec3(0.25,0.32,0.34)*spec*0.20;gl_FragColor=vec4(base,1.0);}`;
 function glShader(gl,type,source){const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s)||'Shader compile failed');return s}
@@ -577,7 +578,34 @@ function drawCharacter(R,b,time,root,detail=true,flash=false){
 }
 function sceneMatrices(renderer,mode){const w=renderer.canvas.width,h=renderer.canvas.height;if(mode==='battle'){const theta=Math.atan2(15,20),view=matLook([0,15,20],[0,0,0],[0,1,0]),projection=matOrtho(-9,9,9,-9,.1,80);return {pv:matMul(projection,view),theta}}const aspect=w/h,view=matLook([0,2.45,7.25],[0,1.15,0],[0,1,0]),projection=matPerspective(34*Math.PI/180,aspect,.1,50);return {pv:matMul(projection,view),theta:0}}
 function beginRender(R){const gl=R.gl;gl.viewport(0,0,R.canvas.width,R.canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(R.program)}
-function renderPreview(R,id,time=0){if(!R)return;beginRender(R);const {pv}=sceneMatrices(R,'preview'),b=brawlers.find(x=>x.id===id)||brawlers[0],yaw=Math.sin(time*.55)*.12,root=matMul(matT(0,Math.sin(time*2.4)*.035,0),matRY(yaw));R.pv=pv;drawCharacter(R,b,time,root,true,false)}
+function renderPreview(R,id,time=0){if(!R)return;beginRender(R);const {pv}=sceneMatrices(R,'preview'),b=brawlers.find(x=>x.id===id)||brawlers[0],idleYaw=heroDragActive?0:Math.sin(time*.55)*.12,yaw=heroDragYaw+idleYaw,root=matMul(matT(0,Math.sin(time*2.4)*.035,0),matRY(yaw));R.pv=pv;drawCharacter(R,b,time,root,true,false)}
+function setupHeroDragControls(canvas){
+ if(!canvas||heroDragReady)return;
+ heroDragReady=true;
+ canvas.style.cursor='grab';
+ canvas.style.touchAction='none';
+ canvas.addEventListener('pointerdown',e=>{
+  if(e.pointerType!=='mouse'||e.button!==0)return;
+  heroDragActive=true;heroDragPointerId=e.pointerId;heroDragLastX=e.clientX;
+  canvas.style.cursor='grabbing';
+  try{canvas.setPointerCapture(e.pointerId)}catch(_){}
+  e.preventDefault();
+ });
+ canvas.addEventListener('pointermove',e=>{
+  if(!heroDragActive||e.pointerId!==heroDragPointerId)return;
+  const dx=e.clientX-heroDragLastX;heroDragLastX=e.clientX;
+  heroDragYaw+=dx*.012;
+  e.preventDefault();
+ });
+ const stopDrag=e=>{
+  if(!heroDragActive||(e&&e.pointerId!==undefined&&e.pointerId!==heroDragPointerId))return;
+  heroDragActive=false;heroDragPointerId=null;canvas.style.cursor='grab';
+ };
+ canvas.addEventListener('pointerup',stopDrag);
+ canvas.addEventListener('pointercancel',stopDrag);
+ canvas.addEventListener('lostpointercapture',stopDrag);
+ window.addEventListener('blur',()=>stopDrag());
+}
 function renderHeroLoop(t){heroClock=t/1000;if(t-heroLastFrame>32){if(heroRenderer&&$('lobby')?.classList.contains('active'))renderPreview(heroRenderer,brawlers[selected].id,heroClock);heroLastFrame=t}heroAnimId=requestAnimationFrame(renderHeroLoop)}
 function renderBattle3D(fighters,time){
  if(!battleRenderer)return;
@@ -594,7 +622,7 @@ function renderBattle3D(fighters,time){
 }
 function portraitSrc(b){if(modelThumbs[b.id])return modelThumbs[b.id];const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><text x="128" y="184" font-size="150" text-anchor="middle">${b.emoji}</text></svg>`;return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
 function makeModelThumbnails(){if(!thumbRenderer)return;const temp=document.createElement('canvas');temp.width=256;temp.height=256;const ctx=temp.getContext('2d');for(const b of brawlers){renderPreview(thumbRenderer,b.id,0);ctx.clearRect(0,0,256,256);ctx.drawImage(thumbRenderer.canvas,0,0,256,256);modelThumbs[b.id]=temp.toDataURL('image/png')}}
-function setup3D(){try{$('hero3d').width=480;$('hero3d').height=390;heroRenderer=makeRenderer($('hero3d'));thumbRenderer=makeRenderer($('modelRenderBuffer'));battleRenderer=makeRenderer($('battle3d'));if(heroRenderer&&thumbRenderer&&battleRenderer){makeModelThumbnails();heroAnimId=requestAnimationFrame(renderHeroLoop);return true}}catch(err){console.warn('3D setup fallback:',err)}
+function setup3D(){try{$('hero3d').width=480;$('hero3d').height=390;setupHeroDragControls($('hero3d'));heroRenderer=makeRenderer($('hero3d'));thumbRenderer=makeRenderer($('modelRenderBuffer'));battleRenderer=makeRenderer($('battle3d'));if(heroRenderer&&thumbRenderer&&battleRenderer){makeModelThumbnails();heroAnimId=requestAnimationFrame(renderHeroLoop);return true}}catch(err){console.warn('3D setup fallback:',err)}
   $('hero3d').style.display='none';$('heroEmoji').innerHTML=characterArt(brawlers[selected]);$('battle3d').style.display='none';return false}
 function characterArt(b){const src=portraitSrc(b);return src?`<img class="brawlerArt" src="${src}" alt="${b.name} 3D character model">`:`<div class="brawlerFallback">${b.emoji}</div>`}
 function saveProfile(){try{Object.assign(profile,{selected,levels,pearls,strength,crystals,gearUnlocked,equippedGear,passXP,passTier,passOwned,claimed:[...claimed],quests:questProgress,questDone:[...questDone]});localStorage.setItem('tidePoolTussleDevTestProfile',JSON.stringify(profile))}catch(e){console.warn('Profile save failed',e)}}
