@@ -514,7 +514,7 @@ function renderPass(){
     let reward=isOyster?'🦪 Free Oyster Drop':t%5===0?'💎 25 Crystals':t%3===0?'🦪 35 Pearls':'💪 20 Strength Tokens';
     let action;
     if(isOyster){
-      action=!done?`<button class="small" data-pass-oyster-open="${t}" ${t>passTier?'disabled':''}>Claim Free Oyster</button>`:o?.claimed?'<button class="small" disabled>Collected</button>':!o?'<button class="small" disabled>Claimed</button>':o.rolls<4?`<button class="small" data-pass-oyster-up="${t}">Upgrade · ${4-o.rolls} left</button>`:`<button class="small" data-pass-oyster-collect="${t}">Open Reward</button>`;
+      action=!done?`<button class="small" data-pass-oyster-open="${t}" ${t>passTier?'disabled':''}>Claim Oyster</button>`:o?.claimed?'<button class="small" disabled>Collected</button>':!o?'<button class="small" disabled>Claimed</button>':o.rolls<4?`<button class="small" data-pass-oyster-up="${t}">Tap Oyster · ${4-o.rolls} chances left</button>`:`<button class="small" data-pass-oyster-collect="${t}">Reveal Reward</button>`;
     }else{
       action=`<button class="small" data-claim="${t}" ${done||t>passTier?'disabled':''}>${done?'Claimed':'Claim'}</button>`;
     }
@@ -531,11 +531,11 @@ function renderPass(){
     return `<div class="tier ${done?'claimed':''}"><b>TIER ${t}</b><p class="tiny">${reward}</p><small class="muted">${isOyster?(o?o.claimed?'Reward collected':oysterRarity(o.tier)+' rarity · '+o.rolls+'/4 upgrades':'Free track Oyster'):'Free track reward'}</small><br>${action}${paid}</div>`;
   }).join('');
   document.querySelectorAll('[data-claim]').forEach(x=>x.onclick=()=>{const t=+x.dataset.claim;if(t>passTier||claimed.has(t))return;claimed.add(t);if(t%5===0)crystals+=25;else if(t%3===0)pearls+=35;else strength+=20;renderPass();renderWallet();saveProfile();toast('Pass reward claimed!')});
-  document.querySelectorAll('[data-pass-oyster-open]').forEach(x=>x.onclick=()=>{const t=+x.dataset.passOysterOpen;if(t>passTier||claimed.has(t))return;claimed.add(t);const o={id:t,tier:1,rolls:0,claimed:false};profile.passOysters.push(o);saveProfile();renderPass();showOysterReveal(o,()=>({label:'Tide Pass Oyster opened! Common rarity · Four upgrade chances'}))});
-  document.querySelectorAll('[data-pass-oyster-up]').forEach(x=>x.onclick=()=>{const o=profile.passOysters.find(v=>v.id===+x.dataset.passOysterUp);if(!o||o.claimed||o.rolls>=4)return;o.rolls++;const up=o.tier<6&&Math.random()<.62;if(up)o.tier++;saveProfile();renderPass();toast(up?'Oyster upgraded to '+oysterRarity(o.tier)+' rarity!':'Oyster stayed at '+oysterRarity(o.tier)+' rarity.')});
+  document.querySelectorAll('[data-pass-oyster-open]').forEach(x=>x.onclick=()=>{const t=+x.dataset.passOysterOpen;if(t>passTier||claimed.has(t))return;claimed.add(t);const o={id:t,tier:1,rolls:0,claimed:false};profile.passOysters.push(o);saveProfile();renderPass();showOysterReveal(o,()=>{const r=dailyOysterReward(o.tier);o.claimed=true;o.reward=r;if(r.type==='brawler'){profile.selected=brawlers.findIndex(b=>b.id===r.brawler.id);selected=profile.selected;renderLobby()}else grantReward(r.type,r.amount);saveProfile();return r})});
+  document.querySelectorAll('[data-pass-oyster-up]').forEach(x=>x.onclick=()=>{const o=profile.passOysters.find(v=>v.id===+x.dataset.passOysterUp);if(!o||o.claimed)return;showOysterReveal(o,()=>{const r=dailyOysterReward(o.tier);o.claimed=true;o.reward=r;if(r.type==='brawler'){profile.selected=brawlers.findIndex(b=>b.id===r.brawler.id);selected=profile.selected;renderLobby()}else grantReward(r.type,r.amount);saveProfile();return r})});
   document.querySelectorAll('[data-pass-oyster-collect]').forEach(x=>x.onclick=()=>{const o=profile.passOysters.find(v=>v.id===+x.dataset.passOysterCollect);if(!o||o.claimed||o.rolls<4)return;showOysterReveal(o,()=>{const r=dailyOysterReward(o.tier);o.claimed=true;o.reward=r;if(r.type==='brawler'){if(!profile.ownedBrawlers.includes(r.brawler.id))profile.ownedBrawlers.push(r.brawler.id);profile.stats.unlocks=profile.ownedBrawlers.length;profile.selected=brawlers.findIndex(b=>b.id===r.brawler.id);selected=profile.selected;renderLobby()}else grantReward(r.type,r.amount);saveProfile();renderPass();renderWallet();return r})});
-  document.querySelectorAll('[data-paid-oyster-open]').forEach(x=>x.onclick=()=>{const id=x.dataset.paidOysterOpen,d=paidOysterDrops.find(v=>v.id===id);if(!d||d.tier>passTier||passOwned==='none'||(d.track==='premium'&&passOwned!=='premium')||profile.passPaidOysters.some(v=>v.id===id))return;const o={id,track:d.track,passTier:d.tier,tier:1,rolls:0,claimed:false};profile.passPaidOysters.push(o);saveProfile();renderPass();showOysterReveal(o,()=>({label:(d.track==='premium'?'Premium':'Basic')+' Tide Pass Oyster opened! Common rarity · Four upgrade chances'}))});
-  document.querySelectorAll('[data-paid-oyster-up]').forEach(x=>x.onclick=()=>{const o=profile.passPaidOysters.find(v=>v.id===x.dataset.paidOysterUp);if(!o||o.claimed||o.rolls>=4)return;o.rolls++;const up=o.tier<6&&Math.random()<.62;if(up)o.tier++;saveProfile();renderPass();toast(up?'Oyster upgraded to '+oysterRarity(o.tier)+' rarity!':'Oyster stayed at '+oysterRarity(o.tier)+' rarity.')});
+  document.querySelectorAll('[data-paid-oyster-open]').forEach(x=>x.onclick=()=>{const id=x.dataset.paidOysterOpen,d=paidOysterDrops.find(v=>v.id===id);if(!d||d.tier>passTier||passOwned==='none'||(d.track==='premium'&&passOwned!=='premium')||profile.passPaidOysters.some(v=>v.id===id))return;const o={id,track:d.track,passTier:d.tier,tier:1,rolls:0,claimed:false};profile.passPaidOysters.push(o);saveProfile();renderPass();showOysterReveal(o,()=>{const r=dailyOysterReward(o.tier);o.claimed=true;o.reward=r;if(r.type==='brawler'){profile.selected=brawlers.findIndex(b=>b.id===r.brawler.id);selected=profile.selected;renderLobby()}else grantReward(r.type,r.amount);saveProfile();return r})});
+  document.querySelectorAll('[data-paid-oyster-up]').forEach(x=>x.onclick=()=>{const o=profile.passPaidOysters.find(v=>v.id===x.dataset.paidOysterUp);if(!o||o.claimed)return;showOysterReveal(o,()=>{const r=dailyOysterReward(o.tier);o.claimed=true;o.reward=r;if(r.type==='brawler'){profile.selected=brawlers.findIndex(b=>b.id===r.brawler.id);selected=profile.selected;renderLobby()}else grantReward(r.type,r.amount);saveProfile();return r})});
   document.querySelectorAll('[data-paid-oyster-collect]').forEach(x=>x.onclick=()=>{const o=profile.passPaidOysters.find(v=>v.id===x.dataset.paidOysterCollect);if(!o||o.claimed||o.rolls<4)return;showOysterReveal(o,()=>{const r=dailyOysterReward(o.tier);o.claimed=true;o.reward=r;if(r.type==='brawler'){if(!profile.ownedBrawlers.includes(r.brawler.id)){profile.ownedBrawlers.push(r.brawler.id);profile.stats.unlocks=profile.ownedBrawlers.length}else{grantReward('pearls',100);r.label+=' (duplicate → 100 Pearls)'}profile.selected=brawlers.findIndex(b=>b.id===r.brawler.id);selected=profile.selected;renderLobby()}else grantReward(r.type,r.amount);saveProfile();renderPass();renderWallet();return r})});
 }
 $('buyBase').onclick=()=>{if(passOwned!=='none'){toast('You already own a pass.');return}if(crystals<250){toast('You need 250 Crystals.');return}crystals-=250;passOwned='base';renderPass();renderWallet();saveProfile();toast('Base Tide Pass unlocked!')};
@@ -774,11 +774,33 @@ function dailyOysterReward(tier){
  return{type:pick[0],amount:pick[1],label:pick[1]+' '+names[pick[0]]};
 }
 function showOysterReveal(o,done){
- const modal=$('oysterReveal'),shell=$('oysterShell'),reward=$('oysterRewardText'),hint=$('oysterHint');
- modal.classList.add('show');shell.textContent='🦪';shell.className='';reward.textContent='';hint.textContent='Tap the Oyster to shake it!';
- let opened=false;
- shell.onclick=()=>{if(opened)return;opened=true;shell.classList.remove('shake');void shell.offsetWidth;shell.classList.add('shake');setTimeout(()=>{shell.textContent='✨';shell.className='open';const r=done();reward.textContent=r.label;hint.textContent='Tap anywhere on the card to close.';},560)};
- modal.onclick=e=>{if(e.target===modal||(reward.textContent&&e.target.closest('.oysterBox'))){modal.classList.remove('show');modal.onclick=null;renderDaily();renderPass();renderWallet();}};
+ const modal=$('oysterReveal'),shell=$('oysterShell'),reward=$('oysterRewardText'),hint=$('oysterHint'),doneBtn=$('oysterDone');
+ modal.classList.add('show');shell.textContent='🦪';shell.className='';reward.textContent='';hint.textContent='Tap the Oyster to try an upgrade!';doneBtn.style.display='none';
+ let busy=false,finished=false;
+ const close=()=>{modal.classList.remove('show');shell.onclick=null;shell.onkeydown=null;doneBtn.onclick=null;modal.onclick=null;renderDaily();renderPass();renderWallet();};
+ doneBtn.onclick=close;
+ const tap=()=>{
+  if(busy||finished)return;
+  busy=true;shell.classList.remove('shake','open');void shell.offsetWidth;shell.classList.add('shake');
+  setTimeout(()=>{
+   if(o.rolls<4){
+    o.rolls++;
+    const upgraded=o.tier<6&&Math.random()<.62;
+    if(upgraded)o.tier++;
+    shell.textContent=upgraded?'🌟':'🦪';shell.className=upgraded?'open':'';
+    reward.textContent=upgraded?'UPGRADED TO '+oysterRarity(o.tier).toUpperCase()+'!':'Stayed at '+oysterRarity(o.tier)+' rarity';
+    hint.textContent=o.rolls<4?'Tap again! '+(4-o.rolls)+' upgrade '+((4-o.rolls)===1?'chance':'chances')+' left.':'All four upgrade attempts used! Tap the Oyster once more to reveal your reward.';
+    saveProfile();renderDaily();renderPass();renderWallet();
+   }else{
+    const r=done();finished=true;shell.textContent='✨';shell.className='open';reward.textContent=r.label;hint.textContent='Your Oyster reward is ready!';doneBtn.style.display='inline-block';
+    renderDaily();renderPass();renderWallet();
+   }
+   busy=false;
+  },560);
+ };
+ shell.onclick=tap;
+ shell.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tap();}};
+ modal.onclick=e=>{if(e.target===modal&&finished)close();};
 }
 function collectOyster(o){
  const reward=dailyOysterReward(o.tier);o.claimed=true;o.reward=reward;
@@ -794,16 +816,16 @@ function renderDaily(){
  el.innerHTML='<p class="tiny muted">Today’s wins: '+profile.dailyWins.wins+'/6 · Each Oyster has 4 chances to upgrade, with a 62% chance per attempt (maximum Legendary rarity).</p>'+
  dailyOysterMilestones.map((d,i)=>{
   const o=profile.dailyWins.oysters.find(v=>v.id===i),ready=profile.dailyWins.wins>=d.wins;
-  const action=!ready&&!o?'<button class="small dark" disabled>Locked</button>':!o?'<button class="small" data-oyster-open="'+i+'">Open Oyster</button>':o.claimed?'<button class="small dark" disabled>Collected</button>':o.rolls<4?'<button class="small" data-oyster-upgrade="'+i+'">Upgrade · '+(4-o.rolls)+' left</button>':'<button class="small" data-oyster-claim="'+i+'">Collect Reward</button>';
+  const action=!ready&&!o?'<button class="small dark" disabled>Locked</button>':!o?'<button class="small" data-oyster-open="'+i+'">Claim Oyster</button>':o.claimed?'<button class="small dark" disabled>Collected</button>':o.rolls<4?'<button class="small" data-oyster-upgrade="'+i+'">Tap Oyster · '+(4-o.rolls)+' chances left</button>':'<button class="small" data-oyster-claim="'+i+'">Reveal Reward</button>';
   return '<div class="featureCard"><div class="rarity">DAILY DROP · '+d.wins+' WIN'+(d.wins===1?'':'S')+'</div><h3>🦪 '+d.label+'</h3><p class="tiny muted">'+(o?(o.claimed?'Reward collected':oysterRarity(o.tier)+' rarity · '+o.rolls+'/4 upgrade attempts used'):'Win '+d.wins+' to earn')+'</p><div class="bar"><i style="width:'+(o?o.rolls/4*100:ready?100:Math.min(100,profile.dailyWins.wins/d.wins*100))+'%"></i></div>'+action+'</div>';
  }).join('');
- el.querySelectorAll('[data-oyster-open]').forEach(x=>x.onclick=()=>{const i=Number(x.dataset.oysterOpen);if(profile.dailyWins.wins<dailyOysterMilestones[i].wins||profile.dailyWins.oysters.some(o=>o.id===i))return;const o={id:i,tier:1,rolls:0,claimed:false};profile.dailyWins.oysters.push(o);saveProfile();renderDaily();showOysterReveal(o,()=>({label:'Oyster opened! Common rarity · Four upgrade chances'}))});
- el.querySelectorAll('[data-oyster-upgrade]').forEach(x=>x.onclick=()=>{const o=profile.dailyWins.oysters.find(v=>v.id===Number(x.dataset.oysterUpgrade));if(!o||o.claimed||o.rolls>=4)return;o.rolls++;const upgraded=o.tier<6&&Math.random()<.62;if(upgraded)o.tier++;saveProfile();renderDaily();toast(upgraded?'Oyster upgraded to '+oysterRarity(o.tier)+' rarity!':'Oyster stayed at '+oysterRarity(o.tier)+' rarity.')});
+ el.querySelectorAll('[data-oyster-open]').forEach(x=>x.onclick=()=>{const i=Number(x.dataset.oysterOpen);if(profile.dailyWins.wins<dailyOysterMilestones[i].wins||profile.dailyWins.oysters.some(o=>o.id===i))return;const o={id:i,tier:1,rolls:0,claimed:false};profile.dailyWins.oysters.push(o);saveProfile();renderDaily();showOysterReveal(o,()=>collectOyster(o))});
+ el.querySelectorAll('[data-oyster-upgrade]').forEach(x=>x.onclick=()=>{const o=profile.dailyWins.oysters.find(v=>v.id===Number(x.dataset.oysterUpgrade));if(!o||o.claimed)return;showOysterReveal(o,()=>collectOyster(o))});
  el.querySelectorAll('[data-oyster-claim]').forEach(x=>x.onclick=()=>{const o=profile.dailyWins.oysters.find(v=>v.id===Number(x.dataset.oysterClaim));if(!o||o.claimed||o.rolls<4)return;showOysterReveal(o,()=>collectOyster(o))});
 }
 const oysterOverlay=document.createElement('div');
 oysterOverlay.id='oysterReveal';
-oysterOverlay.innerHTML='<div class="oysterBox"><div class="rarity">A GIFT FROM THE REEF</div><div id="oysterShell" role="button" tabindex="0" aria-label="Tap Oyster to open">🦪</div><h2>OYSTER DROP</h2><div id="oysterRewardText"></div><p id="oysterHint" class="tiny muted">Tap the Oyster to shake it!</p></div>';
+oysterOverlay.innerHTML='<div class="oysterBox"><div class="rarity">A GIFT FROM THE REEF</div><div id="oysterShell" role="button" tabindex="0" aria-label="Tap Oyster to upgrade">🦪</div><h2>OYSTER DROP</h2><div id="oysterRewardText"></div><p id="oysterHint" class="tiny muted">Tap the Oyster to try an upgrade!</p><button id="oysterDone" class="small" style="display:none">DONE</button></div>';
 document.body.appendChild(oysterOverlay);
 // Button wiring for all newly introduced pages and profile/social actions.
 document.querySelectorAll('[data-hub]').forEach(x=>x.onclick=()=>showScreen(x.dataset.hub));
