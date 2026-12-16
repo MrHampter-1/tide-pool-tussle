@@ -586,28 +586,40 @@ function setupHeroDragControls(canvas){
  surface.style.cursor='grab';
  surface.style.touchAction='none';
  surface.style.pointerEvents='auto';
+ surface.style.userSelect='none';
  canvas.style.pointerEvents='auto';
- const stopDrag=()=>{
-  heroDragActive=false;heroDragPointerId=null;
-  surface.style.cursor='grab';
+ canvas.style.userSelect='none';
+ const insidePreview=e=>{
+  const r=surface.getBoundingClientRect();
+  return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
  };
- surface.addEventListener('mousedown',e=>{
-  if(e.button!==0)return;
-  heroDragActive=true;heroDragPointerId='mouse';heroDragLastX=e.clientX;
+ const stopDrag=e=>{
+  if(!heroDragActive)return;
+  if(e&&e.pointerId!==undefined&&heroDragPointerId!==null&&e.pointerId!==heroDragPointerId)return;
+  heroDragActive=false;heroDragPointerId=null;surface.style.cursor='grab';
+ };
+ window.addEventListener('pointerdown',e=>{
+  if(e.pointerType!=='mouse'||e.button!==0||!insidePreview(e))return;
+  heroDragActive=true;heroDragPointerId=e.pointerId;heroDragLastX=e.clientX;
   surface.style.cursor='grabbing';
+  try{surface.setPointerCapture(e.pointerId)}catch(_){}
   e.preventDefault();
- });
- window.addEventListener('mousemove',e=>{
-  if(!heroDragActive||heroDragPointerId!=='mouse')return;
+ },true);
+ window.addEventListener('pointermove',e=>{
+  if(!heroDragActive||e.pointerId!==heroDragPointerId)return;
   const dx=e.clientX-heroDragLastX;
   heroDragLastX=e.clientX;
-  heroDragYaw+=dx*.015;
+  if(dx!==0){
+   heroDragYaw+=dx*.022;
+   if(heroRenderer&&$('lobby')?.classList.contains('active'))renderPreview(heroRenderer,brawlers[selected].id,heroClock);
+  }
   e.preventDefault();
- });
- window.addEventListener('mouseup',e=>{
-  if(e.button===0&&heroDragActive)stopDrag();
- });
- window.addEventListener('blur',stopDrag);
+ },true);
+ window.addEventListener('pointerup',e=>{
+  if(e.pointerType==='mouse'&&e.button===0)stopDrag(e);
+ },true);
+ window.addEventListener('pointercancel',stopDrag,true);
+ window.addEventListener('blur',()=>stopDrag());
 }
 function renderHeroLoop(t){heroClock=t/1000;if(t-heroLastFrame>32){if(heroRenderer&&$('lobby')?.classList.contains('active'))renderPreview(heroRenderer,brawlers[selected].id,heroClock);heroLastFrame=t}heroAnimId=requestAnimationFrame(renderHeroLoop)}
 function renderBattle3D(fighters,time){
