@@ -340,31 +340,17 @@ function partCylinder(R,pv,root,x,y,z,rb,rt,h,color,rot=[0,0,0]){scenePart(R,pv,
 function partTorus(R,pv,root,x,y,z,major,minor,color,rot=[0,0,0]){scenePart(R,pv,root,getTorus(R,major,minor),x,y,z,color,rot[0],rot[1],rot[2])}
 function partStar(R,pv,root,x,y,z,size,color,rot=[0,0,0]){scenePart(R,pv,root,getStar(R,size,size*.47,.075),x,y,z,color,rot[0],rot[1],rot[2])}
 function partFin(R,pv,root,side,color,detail,time=0){
- // Compact swept manta pectoral fin, scaled around its shoulder attachment.
- const bezier=(a,c1,c2,b,steps=14)=>{const out=[];for(let k=0;k<=steps;k++){const t=k/steps,u=1-t;out.push([u*u*u*a[0]+3*u*u*t*c1[0]+3*u*t*t*c2[0]+t*t*t*b[0],u*u*u*a[1]+3*u*u*t*c1[1]+3*u*t*t*c2[1]+t*t*t*b[1]])}return out};
- const fit=pts=>pts.map(([x,y])=>[.28+(x-.28)*.84,y*.82]);
+ // Shorter manta pectoral fins: broad at the shoulder, gently curved, and tapered.
+ const bezier=(a,c1,c2,b,steps=16)=>{const out=[];for(let k=0;k<=steps;k++){const t=k/steps,u=1-t;out.push([u*u*u*a[0]+3*u*u*t*c1[0]+3*u*t*t*c2[0]+t*t*t*b[0],u*u*u*a[1]+3*u*u*t*c1[1]+3*u*t*t*c2[1]+t*t*t*b[1]])}return out};
+ const fit=pts=>pts.map(([x,y])=>[.28+(x-.28)*.56,y*.72]);
  const mirror=pts=>pts.map(([x,y])=>[x*side,y]);
- const leading=fit(bezier([.28,.12],[.76,.30],[1.38,.48],[1.98,.34],20));
- const trailing=fit(bezier([1.98,.34],[1.55,-.08],[.90,-.42],[.20,-.22],20));
+ const leading=fit(bezier([.28,.12],[.68,.27],[1.05,.39],[1.48,.28],20));
+ const trailing=fit(bezier([1.48,.28],[1.18,-.07],[.72,-.34],[.20,-.22],20));
  const pts=mirror([...leading,...trailing.slice(1,-1)]);
- const flap=Math.sin(time*2.5+side)*.018;
- const rotation=side*(.014+flap);
- scenePart(R,pv,root,getPoly(R,`manta-fin-compact-${side}`,pts,.16),0,1.25,0,color,0,0,rotation);
- if(detail){
-  // A single thin inlay is flush with the fin's front surface and uses the
-  // exact same transform, so it cannot drift or float separately.
-  const accent=fit(bezier([.48,.17],[.91,.29],[1.43,.43],[1.78,.36],20));
-  const edgeA=[],edgeB=[];
-  for(let k=0;k<accent.length;k++){
-   const prev=accent[Math.max(0,k-1)],next=accent[Math.min(accent.length-1,k+1)];
-   const dx=next[0]-prev[0],dy=next[1]-prev[1],len=Math.hypot(dx,dy)||1;
-   const nx=-dy/len,ny=dx/len,t=k/(accent.length-1),width=.015+.006*Math.sin(Math.PI*t);
-   edgeA.push([accent[k][0]+nx*width,accent[k][1]+ny*width]);
-   edgeB.push([accent[k][0]-nx*width,accent[k][1]-ny*width]);
-  }
-  const stripe=mirror([...edgeA,...edgeB.reverse()]);
-  scenePart(R,pv,root,getPoly(R,`manta-fin-inlay-compact-${side}`,stripe,.006),0,1.25,.083,side>0?'#55e5dd':'#55e5dd',0,0,rotation);
- }
+ const flap=Math.sin(time*2.5+side)*.012;
+ const rotation=side*(.01+flap);
+ scenePart(R,pv,root,getPoly(R,`manta-fin-short-${side}`,pts,.17),0,1.25,0,color,0,0,rotation);
+ // No separate aqua fin pieces: the wing remains one clean, continuous mesh.
 }
 function partSegment(R,pv,root,a,b,r,color){const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],len=Math.hypot(dx,dy,dz),mid=[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2],rx=Math.acos(Math.max(-1,Math.min(1,dy/(len||1)))),ry=Math.atan2(dx,dz);partCylinder(R,pv,root,mid[0],mid[1],mid[2],r,r,len,color,[rx,ry,0]);partSphere(R,pv,root,a[0],a[1],a[2],r*1.04,r*1.04,r*1.04,color);partSphere(R,pv,root,b[0],b[1],b[2],r*1.04,r*1.04,r*1.04,color)}
 function drawCharacter(R,b,time,root,detail=true,flash=false){
@@ -391,7 +377,7 @@ function drawCharacter(R,b,time,root,detail=true,flash=false){
   P(-.225,1.425+bob,.785,.025,.034,.018,'#ffffff');P(.245,1.425+bob,.785,.025,.034,.018,'#ffffff');
   L([-.36,1.56+bob,.66],[-.14,1.59+bob,.70],.035,'#0b285e');
   L([.13,1.59+bob,.70],[.37,1.55+bob,.66],.035,'#0b285e');
-  P(-.39,1.18+bob,.665,.075,.045,.025,'#55d9d1');P(.39,1.18+bob,.665,.075,.045,.025,'#55d9d1');
+  // The cheek area stays clean; no small detached-looking aqua decals.
   // Small curved smile.
   L([-.10,1.10+bob,.704],[0,1.075+bob,.72],.018,'#31566b');
   L([0,1.075+bob,.72],[.11,1.10+bob,.704],.018,'#31566b');
