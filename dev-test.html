@@ -41,7 +41,8 @@ canvas#game{display:block;width:100%;aspect-ratio:1/1;max-height:72vh;background
 
 /* Character-only WebGL presentation */
 .heroModelFrame{position:relative;z-index:2;width:min(320px,88%);height:175px;margin:0 auto 2px;display:flex;align-items:center;justify-content:center;border-radius:0;background:transparent;filter:drop-shadow(0 14px 10px #002c3b55);animation:none;pointer-events:auto;cursor:grab;touch-action:none;user-select:none}
-#hero3d{width:100%;height:100%;display:block;background:transparent;cursor:grab;pointer-events:auto;touch-action:none;user-select:none}#heroDragHint{pointer-events:none}
+#hero3d{width:100%;height:100%;display:block;background:transparent;cursor:grab;pointer-events:auto;touch-action:none;user-select:none}
+#heroDragHint{position:relative;z-index:3;min-height:18px;margin:-1px auto 3px;padding:3px 9px;border-radius:10px;background:#063b50aa;color:#e7fffa;font:800 9px Trebuchet MS,Arial,sans-serif;letter-spacing:.35px;text-align:center;pointer-events:none}
 #miniHero{display:flex;align-items:center;justify-content:center;min-height:100px}
 #miniHeroImage{width:104px;height:104px;object-fit:contain;border:0;background:transparent;filter:drop-shadow(0 6px 5px #001c2b88)}
 .upgradePortrait{display:block;width:210px;height:205px;object-fit:contain;margin:0 auto 8px;border:0;background:transparent;filter:drop-shadow(0 8px 7px #001c2b88)}
@@ -129,7 +130,7 @@ input,select{width:100%;padding:10px 11px;border:1px solid #60b8b8;border-radius
 <div class="hubNav"><button class="dark small" data-hub="characterRoad">CHARACTER ROAD</button><button class="dark small" data-hub="clamRoad">CLAM ROAD</button><button class="dark small" data-hub="skins">SKIN COLLECTION</button><button class="dark small" data-hub="achievements">ACHIEVEMENTS</button><button class="dark small" data-hub="profile">PROFILE / BATTLE CARD</button><button class="dark small" data-hub="social">FRIENDS & TRIBES</button></div>
 <div class="lobby">
 <aside class="panel"><h3>YOUR SEA DWELLER</h3><div class="card" style="text-align:center"><div id="miniHero"><img id="miniHeroImg" class="characterPortrait" alt="Selected brawler 3D model"></div><b id="miniHeroName">Riff</b><p class="tiny muted" id="miniHeroLevel">Power 1</p><button class="secondary" id="chooseBrawler">CHOOSE SEA DWELLER</button></div><button class="dark small" id="openUpgrade">Upgrade Sea Dweller</button><div class="card"><b>QUEST BOARD</b><p class="tiny muted">Matches update your stats and quests. Earn resources from Drops and the Tide Pass.</p><div id="questLobby"></div><button class="dark small" id="questsBtn">VIEW QUESTS</button></div></aside>
-<div class="panel hero"><div id="lobbyClamMeter" class="lobbyClamMeter" aria-label="Selected Sea Dweller Clam progress"><div class="lobbyClamHead"><span id="lobbyClamName">🐚 RIFF · CLAMS</span><b id="lobbyClamCount">0 / 1,000</b></div><div class="lobbyClamTrack" role="progressbar" aria-label="Clam progress to next Prestige" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="lobbyClamBar" style="width:3px"></i></div><div class="lobbyClamHint">CLAMS TOWARD NEXT PRESTIGE</div></div><div class="fighter heroModelFrame" id="heroEmoji"><canvas id="hero3d" aria-label="Animated 3D brawler preview"></canvas></div><div class="rarity" id="heroRarity">STARTER · COMMON</div><h1 id="heroName">Riff</h1><p id="heroClass">Controller</p><p id="heroDesc">A curious manta ray who rides reef currents.</p><div class="grid2" style="width:min(420px,95%);text-align:left"><div class="stat"><span>Health</span><b id="heroHp">3200</b></div><div class="stat"><span>Speed</span><b id="heroSpeed">Normal</b></div><div class="stat"><span>Range</span><b id="heroRange">Medium</b></div><div class="stat"><span>Power</span><b id="heroPower">1</b></div></div><div class="hero-actions"><button id="play">PLAY SHOWDOWN</button><button class="secondary" id="upgradeFromHero">UPGRADE</button><button class="dark" id="passBtn">TIDE PASS</button></div></div>
+<div class="panel hero"><div id="lobbyClamMeter" class="lobbyClamMeter" aria-label="Selected Sea Dweller Clam progress"><div class="lobbyClamHead"><span id="lobbyClamName">🐚 RIFF · CLAMS</span><b id="lobbyClamCount">0 / 1,000</b></div><div class="lobbyClamTrack" role="progressbar" aria-label="Clam progress to next Prestige" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="lobbyClamBar" style="width:3px"></i></div><div class="lobbyClamHint">CLAMS TOWARD NEXT PRESTIGE</div></div><div class="fighter heroModelFrame" id="heroEmoji"><canvas id="hero3d" aria-label="Animated 3D brawler preview"></canvas></div><div id="heroDragHint" aria-live="polite">HOLD LEFT MOUSE + DRAG TO ROTATE</div><div class="rarity" id="heroRarity">STARTER · COMMON</div><h1 id="heroName">Riff</h1><p id="heroClass">Controller</p><p id="heroDesc">A curious manta ray who rides reef currents.</p><div class="grid2" style="width:min(420px,95%);text-align:left"><div class="stat"><span>Health</span><b id="heroHp">3200</b></div><div class="stat"><span>Speed</span><b id="heroSpeed">Normal</b></div><div class="stat"><span>Range</span><b id="heroRange">Medium</b></div><div class="stat"><span>Power</span><b id="heroPower">1</b></div></div><div class="hero-actions"><button id="play">PLAY SHOWDOWN</button><button class="secondary" id="upgradeFromHero">UPGRADE</button><button class="dark" id="passBtn">TIDE PASS</button></div></div>
 <aside class="panel slotsPanel"><h3>PARTY · <span id="partyCount">1</span>/3</h3><div class="slots" id="slots"></div><div class="card"><b>SHOWDOWN</b><p class="tiny muted">10 fighters enter. Bots fill open match slots for now.</p><div class="stat"><span>Players</span><b>10</b></div><div class="stat"><span>Human party</span><b>Up to 3</b></div><div class="stat"><span>Spawn points</span><b>10 fixed</b></div></div><button class="dark" id="collectionBtn">SEA DWELLER COLLECTION</button><div class="card lobbyQuickChat" id="lobbyQuickChat"><div class="quickChatHead"><b>💬 LOBBY QUICK CHAT</b><span class="tiny muted">Lobby only</span></div><div id="quickChatFeed" class="quickChatFeed" aria-live="polite"><p class="tiny muted">Say hello to your crew!</p></div><div class="quickChatChoices"><button class="small dark" data-quick-chat="0">👋 Hello!</button><button class="small dark" data-quick-chat="1">🎮 Let's play!</button><button class="small dark" data-quick-chat="2">🤝 Good game!</button><button class="small dark" data-quick-chat="3">⚔️ Attack!</button><button class="small dark" data-quick-chat="4">🛟 Help me!</button><button class="small dark" data-quick-chat="5">🎉 Nice one!</button><button class="small dark" data-quick-chat="6">🐚 Thanks!</button></div><p class="tiny muted quickChatNote">Preview: messages are currently shown on this device only. Online delivery will be connected with the social backend.</p></div></aside>
 </div>
 </section>
@@ -580,55 +581,52 @@ function sceneMatrices(renderer,mode){const w=renderer.canvas.width,h=renderer.c
 function beginRender(R){const gl=R.gl;gl.viewport(0,0,R.canvas.width,R.canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(R.program)}
 function renderPreview(R,id,time=0){if(!R)return;beginRender(R);const {pv}=sceneMatrices(R,'preview'),b=brawlers.find(x=>x.id===id)||brawlers[0],idleYaw=heroDragActive?0:Math.sin(time*.55)*.12,yaw=heroDragYaw+idleYaw,root=matMul(matT(0,Math.sin(time*2.4)*.035,0),matRY(yaw));R.pv=pv;drawCharacter(R,b,time,root,true,false)}
 function setupHeroDragControls(canvas){
- const surface=$('heroEmoji')||canvas;
- if(!surface||!canvas||heroDragReady)return;
+ const surface=$('heroEmoji');
+ const hint=$('heroDragHint');
+ if(!surface||heroDragReady)return;
  heroDragReady=true;
  surface.style.cursor='grab';
  surface.style.touchAction='none';
  surface.style.userSelect='none';
- canvas.style.cursor='grab';
- canvas.style.touchAction='none';
- canvas.style.userSelect='none';
- const hint=document.createElement('div');
- hint.id='heroDragHint';
- hint.textContent='HOLD LEFT MOUSE + DRAG TO ROTATE';
- hint.style.cssText='position:absolute;left:50%;bottom:3px;transform:translateX(-50%);padding:4px 8px;border-radius:10px;background:#063b50cc;color:#e7fffa;font:800 9px Trebuchet MS,Arial,sans-serif;letter-spacing:.35px;white-space:nowrap;pointer-events:none;z-index:5;opacity:.85';
- surface.appendChild(hint);
- const beginDrag=e=>{
-  if(e.button!==0)return;
-  heroDragActive=true;
-  heroDragPointerId='mouse';
-  heroDragLastX=e.clientX;
-  surface.style.cursor='grabbing';
-  hint.textContent='ROTATING · '+Math.round(((heroDragYaw%(Math.PI*2)+Math.PI*2)%(Math.PI*2))*180/Math.PI)+'°';
-  e.preventDefault();
+ if(canvas){canvas.style.cursor='grab';canvas.style.touchAction='none';canvas.style.userSelect='none'}
+ const pointInside=e=>{
+  const r=surface.getBoundingClientRect();
+  return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
  };
- // Capture on the preview frame so clicks on the canvas and its blank space both work.
- surface.addEventListener('mousedown',beginDrag,true);
- canvas.addEventListener('mousedown',beginDrag,true);
- const moveDrag=e=>{
+ const paintFallback=()=>{
+  const art=surface.querySelector('img');
+  if(!art)return;
+  const deg=((heroDragYaw*180/Math.PI)%360+360)%360;
+  art.style.transform='perspective(700px) rotateY('+deg+'deg)';
+  art.style.transformStyle='preserve-3d';
+  art.style.backfaceVisibility='visible';
+ };
+ const stop=()=>{
+  heroDragActive=false;heroDragPointerId=null;
+  surface.style.cursor='grab';
+  if(hint)hint.textContent='HOLD LEFT MOUSE + DRAG TO ROTATE';
+ };
+ document.addEventListener('mousedown',e=>{
+  if(e.button!==0||!pointInside(e))return;
+  heroDragActive=true;heroDragPointerId='mouse';heroDragLastX=e.clientX;
+  surface.style.cursor='grabbing';
+  if(hint)hint.textContent='ROTATING · 0°';
+  e.preventDefault();
+ },true);
+ document.addEventListener('mousemove',e=>{
   if(!heroDragActive||heroDragPointerId!=='mouse')return;
-  const dx=e.clientX-heroDragLastX;
-  heroDragLastX=e.clientX;
-  if(dx!==0){
-   heroDragYaw+=dx*.025;
-   const degrees=Math.round(((heroDragYaw%(Math.PI*2)+Math.PI*2)%(Math.PI*2))*180/Math.PI);
-   hint.textContent='ROTATING · '+degrees+'°';
+  const dx=e.clientX-heroDragLastX;heroDragLastX=e.clientX;
+  if(dx){
+   heroDragYaw+=dx*.018;
+   const deg=Math.round(((heroDragYaw*180/Math.PI)%360+360)%360);
+   if(hint)hint.textContent='ROTATING · '+deg+'°';
    if(heroRenderer)renderPreview(heroRenderer,brawlers[selected].id,heroClock);
+   else paintFallback();
   }
   e.preventDefault();
- };
- document.addEventListener('mousemove',moveDrag,true);
- const stopDrag=e=>{
-  if(!heroDragActive|| (e&&e.button!==undefined&&e.button!==0))return;
-  heroDragActive=false;
-  heroDragPointerId=null;
-  surface.style.cursor='grab';
-  hint.textContent='HOLD LEFT MOUSE + DRAG TO ROTATE';
- };
- document.addEventListener('mouseup',stopDrag,true);
- window.addEventListener('blur',()=>stopDrag());
- canvas.addEventListener('dragstart',e=>e.preventDefault());
+ },true);
+ document.addEventListener('mouseup',e=>{if(e.button===0)stop()},true);
+ window.addEventListener('blur',stop);
 }
 function renderHeroLoop(t){heroClock=t/1000;if(t-heroLastFrame>32){if(heroRenderer&&$('lobby')?.classList.contains('active'))renderPreview(heroRenderer,brawlers[selected].id,heroClock);heroLastFrame=t}heroAnimId=requestAnimationFrame(renderHeroLoop)}
 function renderBattle3D(fighters,time){
