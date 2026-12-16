@@ -125,6 +125,50 @@ input,select{width:100%;padding:10px 11px;border:1px solid #60b8b8;border-radius
 .reefmas-currency{background:linear-gradient(135deg,#8c5a36,#b87945)!important;border:1px solid #ffe0a0!important;color:#fff8df!important;box-shadow:0 0 12px #ffd98b44}
 .reefmas-page{border-color:#76ded4;background:linear-gradient(145deg,#0d5268,#073348)}.reefmas-page-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}.reefmas-page-head h2{margin:5px 0}.reefmas-balance{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:112px;padding:12px 18px;border-radius:15px;background:linear-gradient(145deg,#a76a3f,#69412f);border:2px solid #ffe0a0;color:#fff4d3;font-size:22px}.reefmas-balance small{font-size:10px;letter-spacing:2px}.reefmas-shop-item{position:relative;min-height:190px;border-color:#78d8ca;background:linear-gradient(150deg,#155f6c,#073a50)}.reefmas-item-icon{float:right;font-size:36px;filter:drop-shadow(0 4px 5px #001d2b88)}.reefmas-price{font-weight:900;color:#ffe2a0;margin:10px 0}.battleCardPreview.frame-reefmas{border-color:#ffdf8a;box-shadow:0 0 12px #ffd77b55}.battleCardPreview.bg-snowglobe{background:radial-gradient(circle at 75% 20%,#c8fff7 0 3px,transparent 4px),linear-gradient(130deg,#a3dfe0,#376e91 55%,#132f59)}
 .reefmas-section-title{margin:18px 0 8px;color:#fff0b7;letter-spacing:1.5px}.reefmas-challenge{margin:0;background:linear-gradient(145deg,#12596b,#07394e);border-color:#5dbfb5}.reefmas-challenge.done{border-color:#f6d58a}.reefmas-challenge-reward{margin-top:9px;font-weight:900;color:#ffe2a0;font-size:12px}
+
+/* Mobile-first touch presentation. Desktop layout and mouse/keyboard controls remain unchanged. */
+.arenaCanvasWrap{touch-action:none}
+.mobileTouchGuide{display:none;position:absolute;inset:0;z-index:4;pointer-events:none;user-select:none}
+.mobilePad{position:absolute;bottom:3.5%;width:clamp(82px,19vw,142px);height:clamp(82px,19vw,142px);border:2px solid #d8fff0a8;border-radius:50%;background:radial-gradient(circle,#a8f8e52b 0 38%,#062d3d55 40% 100%);box-shadow:0 4px 18px #00192355;display:flex;align-items:center;justify-content:center;color:#effffb;text-shadow:0 2px 4px #002b37;font-weight:900;font-size:clamp(10px,2vw,14px);letter-spacing:.04em}
+.mobilePad.left{left:3.5%}.mobilePad.right{right:3.5%}
+.mobilePad small{display:block;font-size:.72em;opacity:.88;margin-top:3px}
+.mobilePad span{text-align:center}
+.mobileBattleHint{display:none;text-align:center;color:#c9eee8;font-size:11px;margin:5px auto 9px}
+@media(max-width:760px){
+ body{min-width:320px}
+ header{position:relative;gap:8px}
+ header .wallet{display:flex;flex-wrap:wrap;gap:5px}
+ header .wallet span{font-size:11px;padding:5px 7px}
+ main{padding:8px}
+ button{min-height:40px;touch-action:manipulation}
+ input,select,textarea{font-size:16px;max-width:100%}
+ .screen{width:100%;min-width:0}
+ .arenaCanvasWrap{width:min(100%,72vh);max-width:100%;border-radius:12px}
+ canvas#game{border-width:2px;border-radius:12px}
+ .mobileTouchGuide{display:block}
+ .mobileBattleHint{display:block}
+ .gameHud{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:7px}
+ .gameHud span{padding:7px 8px;font-size:12px;text-align:center;min-width:0}
+ .battlecards{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ .battlecard{padding:7px 3px}
+ .battlecard .emoji{font-size:24px}
+ .hero-actions{flex-wrap:wrap}
+ .shopGrid,.skinGrid,.collectionGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px) and (orientation:landscape){
+ .arenaCanvasWrap{width:min(78vh,calc(100vw - 20px));}
+ .gameHud{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .gameHud span{font-size:10px;padding:5px 3px}
+ .mobilePad{width:clamp(70px,16vh,110px);height:clamp(70px,16vh,110px)}
+ .mobilePad.left{left:2%;bottom:2%}.mobilePad.right{right:2%;bottom:2%}
+}
+@media(max-width:420px){
+ .roster{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .selectCard{padding:9px}
+ .selectCard .brawlerArt{height:118px}
+ .hero{min-height:280px}
+ .mobilePad{width:82px;height:82px}
+}
 </style>
 </head>
 <body>
@@ -152,7 +196,7 @@ input,select{width:100%;padding:10px 11px;border:1px solid #60b8b8;border-radius
 <section id="profile" class="screen"><div class="tabs"><button class="dark" data-go="lobby">← Lobby</button><button class="active">Player profile</button></div><div class="panel"><h2>PLAYER PROFILE</h2><div class="grid2"><div class="card"><h3>Battle Card Preview</h3><div id="battleCardPreview" class="battleCardPreview"><div class="battleCardPortrait" id="battleCardPortrait"></div><div><b id="battleCardName">ReefRider</b><div id="battleCardTitle" class="tiny">New Wave</div><div id="battleCardStats" class="tiny muted"></div></div></div></div><div class="card"><h3>Customize Profile</h3><label class="fieldLabel" for="usernameInput">Username</label><input id="usernameInput" maxlength="18" placeholder="Choose a username"><label class="fieldLabel" for="titleSelect">Battle-card title</label><select id="titleSelect"></select><label class="fieldLabel" for="frameSelect">Battle-card frame</label><select id="frameSelect"><option value="classic">Classic</option><option value="pearl">Pearl</option><option value="coral">Coral</option><option value="abyss">Abyss</option></select><label class="fieldLabel" for="backgroundSelect">Battle-card background</label><select id="backgroundSelect"><option value="lagoon">Lagoon</option><option value="deep">Deep Sea</option><option value="sunset">Sunset Reef</option><option value="arcade">Arcade Glow</option></select><button id="saveProfileBtn">SAVE PROFILE</button></div></div><div class="grid2"><div class="card"><h3>Account Stats</h3><div id="profileStats"></div></div><div class="card"><h3>Titles earned</h3><div id="earnedTitles" class="tiny muted"></div></div></div></div></section>
 <section id="social" class="screen"><div class="tabs"><button class="dark" data-go="lobby">← Lobby</button><button class="active">Friends & Tribes</button></div><div class="panel"><h2>FRIENDS & TRIBES</h2><p class="tiny muted">This single-file version saves your social list on this device. Online invites and cross-device clubs need a game server, which is not connected yet.</p><div class="grid2"><div class="card"><h3>Friends</h3><p class="tiny muted">Add a username to your local friends list.</p><div class="inputRow"><input id="friendInput" maxlength="18" placeholder="Friend username"><button id="addFriendBtn">ADD</button></div><div id="friendList"></div></div><div class="card"><h3>Your Tribe</h3><p class="tiny muted">Create a local club or save a tribe tag to represent the group you play with.</p><div id="tribeStatus"></div><label class="fieldLabel" for="tribeNameInput">Tribe name</label><input id="tribeNameInput" maxlength="30" placeholder="The Legendary Coral Guardians"><label class="fieldLabel" for="tribeTagInput">Tribe tag</label><input id="tribeTagInput" maxlength="8" placeholder="REEF"><div class="hero-actions"><button id="createTribeBtn">CREATE TRIBE</button><button class="dark" id="joinTribeBtn">JOIN BY TAG</button><button class="secondary" id="leaveTribeBtn">LEAVE</button></div></div></div></div></section>
 <section id="tribe" class="screen"><div class="tabs"><button class="dark" data-go="social">← Friends & Tribes</button><button class="active">Tribe Home</button></div><div class="panel"><h2 id="tribePageName">YOUR TRIBE</h2><div class="grid2"><div class="card"><h3>Tribe Details</h3><div id="tribePageDetails"></div><h3>Members</h3><div id="tribePageMembers"></div></div><div class="card"><h3>💬 Tribe Chat</h3><p class="tiny muted">Preset messages only · Lobby/social menu only</p><div id="tribeChatFeed" class="quickChatFeed" aria-live="polite"><p class="tiny muted">Welcome to your tribe!</p></div><div class="quickChatChoices"><button class="small dark" data-tribe-chat="0">👋 Hello!</button><button class="small dark" data-tribe-chat="1">🎮 Let’s play!</button><button class="small dark" data-tribe-chat="2">🤝 Good game!</button><button class="small dark" data-tribe-chat="3">⚔️ Attack!</button><button class="small dark" data-tribe-chat="4">🛟 Help me!</button><button class="small dark" data-tribe-chat="5">🎉 Nice one!</button><button class="small dark" data-tribe-chat="6">🐚 Thanks!</button></div><p class="tiny muted quickChatNote">Local preview: tribe messages are shown on this device only. Online tribe chat will be connected with the social backend.</p></div></div></div></section>
-<section id="battle" class="screen"><div id="gameWrap"><div class="gameHud"><span id="gameHealth">❤️ 3200</span><span id="gameAlive">Fighters: 10</span><span id="gameSuper">SUPER 0%</span><span id="gameAmmo">AMMO 3/3</span><span id="gameAimMode">AIM: MANUAL · X / WHEEL CLICK</span></div><div class="arenaCanvasWrap"><canvas id="game" width="900" height="900" tabindex="0"></canvas><canvas id="battle3d" width="900" height="900" aria-label="3D brawlers in arena"></canvas><canvas id="projectileOverlay" width="900" height="900" aria-hidden="true"></canvas></div>
+<section id="battle" class="screen"><div id="gameWrap"><div class="gameHud"><span id="gameHealth">❤️ 3200</span><span id="gameAlive">Fighters: 10</span><span id="gameSuper">SUPER 0%</span><span id="gameAmmo">AMMO 3/3</span><span id="gameAimMode">AIM: MANUAL · X / WHEEL CLICK</span></div><div class="arenaCanvasWrap"><canvas id="game" width="900" height="900" tabindex="0"></canvas><canvas id="battle3d" width="900" height="900" aria-label="3D brawlers in arena"></canvas><canvas id="projectileOverlay" width="900" height="900" aria-hidden="true"></canvas><div class="mobileTouchGuide" aria-hidden="true"><div class="mobilePad left"><span>MOVE<small>DRAG</small></span></div><div class="mobilePad right"><span>AIM + FIRE<small>DRAG</small></span></div></div></div><p class="mobileBattleHint">Touch and drag the left side to move. Drag the right side to aim and fire.</p>
 <div id="intro" class="overlay show"><div class="overlayBox"><h1>SHOWDOWN</h1><p class="muted">Battle cards · Match starting soon</p><div id="battleCards" class="battlecards"></div><div class="count" id="countdown">3</div><p class="tiny muted">The arena opens when the countdown ends.</p></div></div>
 <div id="end" class="overlay"><div class="overlayBox"><div class="resultStage"><img id="resultCharacter" class="resultCharacter" alt="Sea Dweller result animation"><div><div id="resultPlace" class="resultPlace">1ST PLACE</div><h1 id="endTitle">SHOWDOWN CHAMPION!</h1></div></div><p id="endText"></p><div class="hero-actions"><button id="again">PLAY AGAIN</button><button class="secondary" id="returnLobby">RETURN TO LOBBY</button></div></div></div>
 </div><p class="tiny muted">Controls: WASD / arrow keys to move · mouse to aim and fire · press X or click the scroll wheel for Auto Aim · Space for Super · E for Tide Trick. Touch: left side moves, right side aims and fires.</p></section>
