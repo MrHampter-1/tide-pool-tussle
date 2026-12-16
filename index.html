@@ -238,6 +238,9 @@ profile.roadProgress=profile.roadProgress&&typeof profile.roadProgress==='object
 profile.stats={matches:0,wins:0,kos:0,...(profile.stats||{})};
 profile.clamClaims=Array.isArray(profile.clamClaims)?profile.clamClaims:[];
 profile.achievementClaims=Array.isArray(profile.achievementClaims)?profile.achievementClaims:[];
+profile.stats.unlocks=profile.ownedBrawlers.length;
+for(const [i,m] of clamMilestones.entries())if(profile.clamClaims.includes(i)&&m.type==='title')addTitle(m.amount);
+for(const a of achievementDefs)if(profile.achievementClaims.includes(a.id)&&a.type==='title'&&achievementValue(a.stat)>=a.goal)addTitle(a.amount);
 profile.loadouts=profile.loadouts&&typeof profile.loadouts==='object'?profile.loadouts:{};
 profile.unlockedRelics=Array.isArray(savedProfile?.unlockedRelics)?savedProfile.unlockedRelics:Array.from({length:Math.max(1,Math.min(8,Number(savedProfile?.gearUnlocked)||1))},(_,i)=>i);
 profile.equippedRelics=profile.equippedRelics&&typeof profile.equippedRelics==='object'?profile.equippedRelics:{};
@@ -499,6 +502,8 @@ const paidOysterDrops=[
   ...[5,15,25].map(tier=>({id:'base-'+tier,tier,track:'base',label:'BASIC PASS OYSTER'})),
   ...[3,8,12,18,22,28].map(tier=>({id:'premium-'+tier,tier,track:'premium',label:'PREMIUM PASS OYSTER'}))
 ];
+// Preserve any Oysters earned in the older stash-based Tide Pass format.
+profile.passOysters.forEach((o,i)=>{if(o&&o.id===undefined){const match=passOysterTiers.find(t=>claimed.has(t)&&!profile.passOysters.some(other=>other!==o&&other.id===t));o.id=match??('legacy-'+i);o.tier=Math.max(1,Math.min(6,Number(o.tier)||1));o.rolls=Math.max(0,Math.min(4,Number(o.rolls)||0));o.claimed=!!o.claimed;}});
 function renderPass(){
   $('passProgress').textContent=`Tier ${passTier} / 30`;
   $('passBar').style.width=(passTier/30*100)+'%';
