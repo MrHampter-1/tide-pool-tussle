@@ -339,7 +339,22 @@ function partBox(R,pv,root,x,y,z,w,h,d,color,rot=[0,0,0]){scenePart(R,pv,root,ge
 function partCylinder(R,pv,root,x,y,z,rb,rt,h,color,rot=[0,0,0]){scenePart(R,pv,root,getCylinder(R,rb,rt,h),x,y,z,color,rot[0],rot[1],rot[2])}
 function partTorus(R,pv,root,x,y,z,major,minor,color,rot=[0,0,0]){scenePart(R,pv,root,getTorus(R,major,minor),x,y,z,color,rot[0],rot[1],rot[2])}
 function partStar(R,pv,root,x,y,z,size,color,rot=[0,0,0]){scenePart(R,pv,root,getStar(R,size,size*.47,.075),x,y,z,color,rot[0],rot[1],rot[2])}
-function partFin(R,pv,root,side,color,detail,time=0){const pts=side>0?[[0,.22],[1.55,.36],[1.15,-.23],[.18,-.27]]:[[0,.22],[-1.55,.36],[-1.15,-.23],[-.18,-.27]];const flap=Math.sin(time*3+side)*.12;scenePart(R,pv,root,getPoly(R,`manta-fin-${side}`,pts,.12),0,1.25,0,color,0,0,side*(.05+flap));if(detail){const x=side*.81;partSphere(R,pv,root,x,1.26,.07,.55,.12,.23,'#55e5dd',[0,0,side*.15])}}
+function partFin(R,pv,root,side,color,detail,time=0){
+ // Wide pectoral fins grow from Riff's shoulders and sweep outward/back like a manta ray.
+ const curve=(a,c,b,steps=7)=>{const out=[];for(let k=0;k<=steps;k++){const t=k/steps,u=1-t;out.push([u*u*a[0]+2*u*t*c[0]+t*t*b[0],u*u*a[1]+2*u*t*c[1]+t*t*b[1]])}return out};
+ const mirror=pts=>pts.map(([x,y])=>[x*side,y]);
+ const upper=curve([.22,.17],[.92,.43],[1.62,.20],8);
+ const lower=curve([1.62,.20],[1.20,-.40],[.18,-.29],8);
+ const pts=mirror([...upper,...lower.slice(1,-1)]);
+ const flap=Math.sin(time*3+side)*.045;
+ scenePart(R,pv,root,getPoly(R,`manta-fin-curved-${side}`,pts,.19),0,1.25,0,color,0,0,side*(.035+flap));
+ if(detail){
+  // Soft aqua inset along the outer half of each curved fin.
+  const ridge=curve([.42,.20],[1.02,.35],[1.48,.19],7);
+  for(let k=1;k<ridge.length-1;k+=2){const [x,y]=ridge[k];partSphere(R,pv,root,side*x,1.25+y,.112,.095,.035,.025,'#55e5dd')}
+  const tip=side*1.43;partSphere(R,pv,root,tip,1.43,.045,.16,.09,.12,'#39cbd0');
+ }
+}
 function partSegment(R,pv,root,a,b,r,color){const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],len=Math.hypot(dx,dy,dz),mid=[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2],rx=Math.acos(Math.max(-1,Math.min(1,dy/(len||1)))),ry=Math.atan2(dx,dz);partCylinder(R,pv,root,mid[0],mid[1],mid[2],r,r,len,color,[rx,ry,0]);partSphere(R,pv,root,a[0],a[1],a[2],r*1.04,r*1.04,r*1.04,color);partSphere(R,pv,root,b[0],b[1],b[2],r*1.04,r*1.04,r*1.04,color)}
 function drawCharacter(R,b,time,root,detail=true,flash=false){
  const P=(...args)=>partSphere(R,pv,root,...args),B=(...args)=>partBox(R,pv,root,...args),C=(...args)=>partCylinder(R,pv,root,...args),T=(...args)=>partTorus(R,pv,root,...args),S=(...args)=>partStar(R,pv,root,...args),L=(...args)=>partSegment(R,pv,root,...args);
