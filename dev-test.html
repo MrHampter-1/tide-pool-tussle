@@ -40,8 +40,8 @@ canvas#game{display:block;width:100%;aspect-ratio:1/1;max-height:72vh;background
 @media(max-width:580px){header{padding:9px;align-items:flex-start;flex-direction:column}.brand{font-size:19px}main{padding:9px}.lobby{grid-template-columns:1fr}.roster{display:grid;grid-template-columns:repeat(2,1fr)}.hero{min-height:330px}.slotsPanel{grid-column:auto}.slots{grid-template-columns:1fr}.battlecards{grid-template-columns:repeat(2,1fr)}.passgrid{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
 
 /* Character-only WebGL presentation */
-.heroModelFrame{width:min(320px,88%);height:175px;margin:0 auto 2px;display:flex;align-items:center;justify-content:center;border-radius:0;background:transparent;filter:drop-shadow(0 14px 10px #002c3b55);animation:none}
-#hero3d{width:100%;height:100%;display:block;background:transparent;cursor:grab;touch-action:none;user-select:none}
+.heroModelFrame{position:relative;z-index:2;width:min(320px,88%);height:175px;margin:0 auto 2px;display:flex;align-items:center;justify-content:center;border-radius:0;background:transparent;filter:drop-shadow(0 14px 10px #002c3b55);animation:none;pointer-events:auto;cursor:grab;touch-action:none;user-select:none}
+#hero3d{width:100%;height:100%;display:block;background:transparent;cursor:grab;pointer-events:auto;touch-action:none;user-select:none}
 #miniHero{display:flex;align-items:center;justify-content:center;min-height:100px}
 #miniHeroImage{width:104px;height:104px;object-fit:contain;border:0;background:transparent;filter:drop-shadow(0 6px 5px #001c2b88)}
 .upgradePortrait{display:block;width:210px;height:205px;object-fit:contain;margin:0 auto 8px;border:0;background:transparent;filter:drop-shadow(0 8px 7px #001c2b88)}
@@ -580,31 +580,34 @@ function sceneMatrices(renderer,mode){const w=renderer.canvas.width,h=renderer.c
 function beginRender(R){const gl=R.gl;gl.viewport(0,0,R.canvas.width,R.canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(R.program)}
 function renderPreview(R,id,time=0){if(!R)return;beginRender(R);const {pv}=sceneMatrices(R,'preview'),b=brawlers.find(x=>x.id===id)||brawlers[0],idleYaw=heroDragActive?0:Math.sin(time*.55)*.12,yaw=heroDragYaw+idleYaw,root=matMul(matT(0,Math.sin(time*2.4)*.035,0),matRY(yaw));R.pv=pv;drawCharacter(R,b,time,root,true,false)}
 function setupHeroDragControls(canvas){
- if(!canvas||heroDragReady)return;
+ const surface=$('heroEmoji')||canvas;
+ if(!surface||heroDragReady)return;
  heroDragReady=true;
- canvas.style.cursor='grab';
- canvas.style.touchAction='none';
- canvas.addEventListener('pointerdown',e=>{
-  if(e.pointerType!=='mouse'||e.button!==0)return;
-  heroDragActive=true;heroDragPointerId=e.pointerId;heroDragLastX=e.clientX;
-  canvas.style.cursor='grabbing';
-  try{canvas.setPointerCapture(e.pointerId)}catch(_){}
-  e.preventDefault();
- });
- canvas.addEventListener('pointermove',e=>{
-  if(!heroDragActive||e.pointerId!==heroDragPointerId)return;
-  const dx=e.clientX-heroDragLastX;heroDragLastX=e.clientX;
-  heroDragYaw+=dx*.012;
-  e.preventDefault();
- });
- const stopDrag=e=>{
-  if(!heroDragActive||(e&&e.pointerId!==undefined&&e.pointerId!==heroDragPointerId))return;
-  heroDragActive=false;heroDragPointerId=null;canvas.style.cursor='grab';
+ surface.style.cursor='grab';
+ surface.style.touchAction='none';
+ surface.style.pointerEvents='auto';
+ canvas.style.pointerEvents='auto';
+ const stopDrag=()=>{
+  heroDragActive=false;heroDragPointerId=null;
+  surface.style.cursor='grab';
  };
- canvas.addEventListener('pointerup',stopDrag);
- canvas.addEventListener('pointercancel',stopDrag);
- canvas.addEventListener('lostpointercapture',stopDrag);
- window.addEventListener('blur',()=>stopDrag());
+ surface.addEventListener('mousedown',e=>{
+  if(e.button!==0)return;
+  heroDragActive=true;heroDragPointerId='mouse';heroDragLastX=e.clientX;
+  surface.style.cursor='grabbing';
+  e.preventDefault();
+ });
+ window.addEventListener('mousemove',e=>{
+  if(!heroDragActive||heroDragPointerId!=='mouse')return;
+  const dx=e.clientX-heroDragLastX;
+  heroDragLastX=e.clientX;
+  heroDragYaw+=dx*.015;
+  e.preventDefault();
+ });
+ window.addEventListener('mouseup',e=>{
+  if(e.button===0&&heroDragActive)stopDrag();
+ });
+ window.addEventListener('blur',stopDrag);
 }
 function renderHeroLoop(t){heroClock=t/1000;if(t-heroLastFrame>32){if(heroRenderer&&$('lobby')?.classList.contains('active'))renderPreview(heroRenderer,brawlers[selected].id,heroClock);heroLastFrame=t}heroAnimId=requestAnimationFrame(renderHeroLoop)}
 function renderBattle3D(fighters,time){
