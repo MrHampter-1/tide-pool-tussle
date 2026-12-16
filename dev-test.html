@@ -626,6 +626,38 @@ function drawCharacter(R,b,time,root,detail=true,flash=false,pose={}){
   B(-.28,2.0+bob,.04,.12,.29,.12,'#49e6d2');B(.28,2.0+bob,.04,.12,.29,.12,'#49e6d2');B(-.28,2.18+bob,.04,.20,.10,.16,'#ffc85c');B(.28,2.18+bob,.04,.20,.10,.16,'#ffc85c');
   if(detail){B(-.58,1.84+bob,.08,.16,.16,.16,'#49e6d2');B(.58,1.84+bob,.08,.16,.16,.16,'#49e6d2');}
  }
+
+ // Reefmas skins are complete character costumes, not palette swaps.
+ const seasonalId=b.skinId||currentSkin(b.id).id;
+ if(seasonalId==='reefmas-courier'&&b.id==='riff'){
+  // Santa-style courier cap, pom-pom, gift satchel and golden delivery badge.
+  B(0,1.91+bob,.18,.58,.16,.42,'#b9253c');P(0,2.00+bob,.18,.28,.19,.22,'#c82f48');
+  P(0,2.15+bob,.18,.10,.10,.10,'#fff4df');B(0,1.82+bob,.405,.62,.10,.075,'#fff4df');
+  B(.48,.91+bob,.20,.42,.48,.30,'#b92f45');B(.48,.91+bob,.37,.46,.08,.035,'#f5d36b');
+  B(.48,.91+bob,.415,.10,.49,.035,'#f5d36b');P(.48,1.18+bob,.45,.11,.11,.055,'#fff0bf');
+  S(-.49,1.03+bob,.39,.13,'#f5d36b');
+ }else if(seasonalId==='reefmas-crustacean'&&b.id==='clack'){
+  // Elf cap on the shell, holly decoration and candy-cane claw wrap.
+  B(0,2.47+bob,-.12,.58,.12,.48,'#1c8a59');
+  L([-.25,2.49+bob,-.12],[.02,2.82+bob,-.12],.105,'#168553');
+  L([.02,2.82+bob,-.12],[.29,2.49+bob,-.12],.105,'#168553');
+  P(.02,2.83+bob,-.12,.12,.12,.12,'#fff4df');
+  P(.39,2.23+bob,.48,.10,.10,.07,'#d82e45');P(.50,2.28+bob,.48,.10,.10,.07,'#2f9b61');
+  S(.45,2.25+bob,.56,.10,'#f5d36b');
+  L([.93,1.07+bob,.61],[1.10,1.25+bob,.63],.115,'#fff4df');
+  L([1.10,1.25+bob,.63],[1.23,1.10+bob,.64],.115,'#d9364d');
+  L([.98,1.04+bob,.65],[1.14,1.20+bob,.67],.045,'#d9364d');
+ }else if(seasonalId==='reefmas-frostglow'&&b.id==='yaz'){
+  // Snow-princess crown, frosted shoulder mantle and snowflake ornaments.
+  T(0,2.28+bob,-.02,.48,.075,'#a9edff');
+  for(const side of [-1,0,1]){const x=side*.30;C(x,2.43+bob,-.02,.055,0,.32,'#dffaff',[0,0,side*.22]);P(x,2.60+bob,-.02,.10,.10,.10,'#b8f4ff')}
+  S(0,2.56+bob,.10,.19,'#ffffff');
+  P(-.36,1.45+bob,.20,.14,.11,.09,'#b8f4ff');P(.36,1.45+bob,.20,.14,.11,.09,'#b8f4ff');
+  S(-.36,1.48+bob,.29,.12,'#ffffff');S(.36,1.48+bob,.29,.12,'#ffffff');
+  T(0,.99+bob,.10,.31,.045,'#b8f4ff');
+  for(let k=0;k<6;k++){const x=(k-2.5)*.16,y=1.0+bob+Math.sin(time*2+k)*.035;S(x,y,.47,.055,k%2?'#ffffff':'#9beeff')}
+ }
+
 }
 function sceneMatrices(renderer,mode,previewYaw=0){const w=renderer.canvas.width,h=renderer.canvas.height;if(mode==='battle'){const theta=Math.atan2(15,20),view=matLook([0,15,20],[0,0,0],[0,1,0]),projection=matOrtho(-9,9,9,-9,.1,80);return {pv:matMul(projection,view),theta}}const aspect=w/h,radius=7.25,eye=[Math.sin(previewYaw)*radius,2.45,Math.cos(previewYaw)*radius],view=matLook(eye,[0,1.15,0],[0,1,0]),projection=matPerspective(34*Math.PI/180,aspect,.1,50);return {pv:matMul(projection,view),theta:0}}
 function beginRender(R){const gl=R.gl;gl.viewport(0,0,R.canvas.width,R.canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(R.program)}
@@ -936,7 +968,7 @@ function renderSkins(){
   const b=brawlers.find(x=>x.id===id),brawlerOwned=profile.ownedBrawlers.includes(id),items=skinList(id);
   return '<section class="featureCard" style="grid-column:1/-1"><div style="display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap"><div><h3 style="margin:0">'+b.name+' SKIN COLLECTION</h3><span class="tiny muted">'+items.length+' looks · '+items.filter(s=>s.event==='reefmas').length+' Reefmas skin</span></div><span class="rarity">'+b.rarity.toUpperCase()+'</span></div><div class="grid2" style="margin-top:10px">'+items.map(s=>{
    const owns=(profile.ownedSkins[id]||['default']).includes(s.id),equipped=(profile.equippedSkins[id]||'default')===s.id,seasonal=s.event==='reefmas',currency=seasonal?'Gifties':'Pearls',cost=Number(s.cost)||0;
-   const description=s.desc||(!brawlerOwned?'Unlock '+b.name+' first to use this skin.':s.exclusive?'A one-of-a-kind Creator gift.':s.id==='default'?'Original character look.':s.effect?'Includes a special animated 3D aura effect.':'A new color treatment for this brawler’s 3D model.');
+   const description=s.desc||(!brawlerOwned?'Unlock '+b.name+' first to use this skin.':s.exclusive?'A one-of-a-kind Creator gift.':s.id==='default'?'Original character look.':s.effect?'Includes a special animated 3D aura effect.':'A fully themed costume with custom 3D outfit details.');
    return '<div class="card"><div class="skinPreview" style="filter:hue-rotate('+(Number(s.hue)||0)+'deg)"><img class="brawlerArt" src="'+portraitSrc(b)+'" alt="'+b.name+' '+s.name+' preview"></div><h3>'+s.name+'</h3><span class="rarity">'+s.rarity.toUpperCase()+(seasonal?' · REEFMAS':'')+'</span><p class="tiny muted">'+description+'</p><p class="tiny">'+(s.exclusive?'Account-exclusive gift':cost?'Cost: '+cost+' '+currency:'Free default skin')+'</p><button class="small" data-skin="'+id+'|'+s.id+'" '+(!brawlerOwned||equipped?'disabled':'')+'>'+( !brawlerOwned?'Unlock '+b.name+' first':equipped?'Equipped':owns?'Equip':s.exclusive?'Claim exclusive skin':cost?'Unlock skin':'Claim skin')+'</button></div>';
   }).join('')+'</div></section>';
  }).join('')||'<p class="muted">No skins available yet.</p>';
