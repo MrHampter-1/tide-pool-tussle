@@ -158,6 +158,8 @@ input,select{width:100%;padding:10px 11px;border:1px solid #60b8b8;border-radius
  .hero{min-height:280px}
  .mobilePad{width:82px;height:82px}
 }
+
+.krill-event-banner{margin:0 0 14px;padding:14px 18px;text-align:center;border:2px solid #b9a4ff;border-radius:15px;background:radial-gradient(ellipse at 50% 0%,#55428e,#172e56 72%);box-shadow:0 8px 22px #001b2b77;color:#f5efff}.krill-event-banner strong{display:block;font-size:clamp(18px,3vw,25px);letter-spacing:1px;color:#e8dfff}.krill-event-banner span{display:block;margin-top:4px;font-size:13px;color:#e0d8ff}
 </style>
 </head>
 <body>
@@ -165,6 +167,7 @@ input,select{width:100%;padding:10px 11px;border:1px solid #60b8b8;border-radius
 <main>
 <section id="lobby" class="screen active">
 <div class="hubNav"><button class="dark small" data-hub="characterRoad">CHARACTER ROAD</button><button class="dark small" data-hub="clamRoad">CLAM ROAD</button><button class="dark small" data-hub="skins">SKIN COLLECTION</button><button class="dark small" data-hub="achievements">ACHIEVEMENTS</button><button class="dark small" data-hub="profile">PROFILE / BATTLE CARD</button><button class="dark small" data-hub="social">FRIENDS & TRIBES</button><button class="dark small reefmas-nav" data-hub="reefmas">🎁 REEFMAS SHOP</button></div>
+<div id="krillEventBanner" class="krill-event-banner" role="status" aria-live="polite" style="display:none"></div>
 <div class="reefmas-banner"><div class="reefmas-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="reefmas-banner-copy"><span class="reefmas-kicker">❄ WINTER FESTIVAL · UNDER THE SEA ❄</span><strong>REEFMAS</strong><span>Warm currents, chilly waters, and gifts from the deep.</span></div><div class="reefmas-gifts" aria-hidden="true"><span>🎁</span><span>🫧</span><span>🎁</span></div></div>
 <div class="lobby">
 <aside class="panel"><h3>YOUR SEA DWELLER</h3><div class="card" style="text-align:center"><div id="miniHero"><img id="miniHeroImg" class="characterPortrait" alt="Selected brawler 3D model"></div><b id="miniHeroName">Riff</b><p class="tiny muted" id="miniHeroLevel">Power 1</p><button class="secondary" id="chooseBrawler">CHOOSE SEA DWELLER</button></div><button class="dark small" id="openUpgrade">Upgrade Sea Dweller</button><div class="card"><b>QUEST BOARD</b><p class="tiny muted">Matches advance stats and quests. Earn resources from Drops and the Tide Pass. Complete quests to earn Tide Pass XP and advance the Tide Pass.</p><div id="questLobby"></div><button class="dark small" id="questsBtn">VIEW QUESTS</button></div></aside>
@@ -654,8 +657,24 @@ const spawnPoints=[[450,105],[650,145],[790,330],[760,620],[600,790],[300,790],[
 const obstacles=[[300,300,52],[600,300,48],[450,500,62],[280,650,43],[650,650,45]];
 function rollBotPowerLevel(playerLevel){const base=Math.max(1,Math.min(11,Math.floor(Number(playerLevel)||1))),low=Math.max(1,base-2),high=Math.min(11,base+2);return low+Math.floor(Math.random()*(high-low+1))}
 function fighter(i,isPlayer=false,botBi=null,forcedBotLevel=null){let bi=isPlayer?selected:(botBi??(i%brawlers.length)),b=brawlers[bi],sp=spawnPoints[i],lv=isPlayer?levels[bi]:(forcedBotLevel??rollBotPowerLevel(levels[selected])),load=profile.loadouts[b.id]||{trick:0,pearl:0},relics=isPlayer?(profile.equippedRelics[b.id]||[0]):[];return {x:sp[0],y:sp[1],vx:0,vy:0,r:22,hp:b.hp+(lv-1)*150,max:b.hp+(lv-1)*150,bi,b,level:lv,player:isPlayer,alive:true,cd:0,ammo:3,reloadTimer:0,super:0,gadget:2,angle:0,botThink:Math.random()*2,gear:isPlayer?(relics[0]??-1):-1,relics,loadout:load,pearlEffect:(abilityKits[b.id]?.pearls?.[load.pearl]?.effect||null),skinHue:isPlayer?skinHueFor(b.id):0,flash:0,shieldTime:0,shieldFactor:1}}
+function krillEventInfo(date=new Date()){
+ const month=date.getMonth(),day=date.getDate();
+ if(month===4&&day===3)return {name:'May 3 Krill Encounter',emoji:'🌌',date:'MAY 3'};
+ if(month===11&&day===25)return {name:'Reefmas Krill Encounter',emoji:'🎄',date:'DECEMBER 25'};
+ if(month===0&&day===1)return {name:'New Year Krill Encounter',emoji:'🎆',date:'JANUARY 1'};
+ return null;
+}
+function krillSpawnChance(date=new Date()){return 1e-14*(krillEventInfo(date)?45:1)}
+function renderKrillEventBanner(){
+ const el=$('krillEventBanner');if(!el)return;
+ const event=krillEventInfo();
+ if(!event){el.style.display='none';return}
+ el.style.display='block';
+ el.innerHTML='<strong>'+event.emoji+' '+event.name+' · 45× LEVEL 12 ODDS</strong><span>Today only: the elusive Level 12 bot is 45 times more likely to appear. Base odds are 1 in 100 trillion; event odds are 1 in about 2.22 trillion per match.</span>';
+}
 function startMatch(){
-matchNo++;const level12BotIndex=Math.random()<1e-14?1+Math.floor(Math.random()*9):-1;let botRoster=[],lastBot=-1;while(botRoster.length<9){let pool=Array.from({length:brawlers.length},(_,i)=>i).filter(i=>i!==lastBot);for(let j=pool.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[pool[j],pool[k]]=[pool[k],pool[j]]}for(const bi of pool){if(botRoster.length>=9)break;botRoster.push(bi);lastBot=bi}}let fighters=Array.from({length:10},(_,i)=>fighter(i,i===0,i===0?null:botRoster[i-1],i===level12BotIndex?12:null));game={fighters,bullets:[],fx:[],time:0,ring:620,started:false,over:false,kos:0,matchKey:'krill-'+Date.now()+'-'+Math.random().toString(36).slice(2)};recordKrillDiscovery(game);showScreen('battle');$('end').classList.remove('show');$('intro').classList.add('show');
+matchNo++;renderKrillEventBanner();
+const level12BotIndex=Math.random()<krillSpawnChance()?1+Math.floor(Math.random()*9):-1;let botRoster=[],lastBot=-1;while(botRoster.length<9){let pool=Array.from({length:brawlers.length},(_,i)=>i).filter(i=>i!==lastBot);for(let j=pool.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[pool[j],pool[k]]=[pool[k],pool[j]]}for(const bi of pool){if(botRoster.length>=9)break;botRoster.push(bi);lastBot=bi}}let fighters=Array.from({length:10},(_,i)=>fighter(i,i===0,i===0?null:botRoster[i-1],i===level12BotIndex?12:null));game={fighters,bullets:[],fx:[],time:0,ring:620,started:false,over:false,kos:0,matchKey:'krill-'+Date.now()+'-'+Math.random().toString(36).slice(2)};recordKrillDiscovery(game);showScreen('battle');$('end').classList.remove('show');$('intro').classList.add('show');
 $('battleCards').innerHTML=fighters.map((f,i)=>`<div class="battlecard"><div class="emoji">${characterArt(f.b)}</div><b>${f.player?'YOU':`BOT ${i}`}</b><small>${f.b.name}</small><small>${f.level===12?'🌌 ELUSIVE · POWER 12':'Power '+f.level}</small><small>${f.player&&passOwned==='premium'?'🌟 TIDEMASTER':''}</small></div>`).join('');
 let n=3;$('countdown').textContent=n;$('gameHealth').textContent='❤️ '+fighters[0].hp;$('gameAlive').textContent='Fighters: 10';$('gameSuper').textContent='SUPER 0%';$('gameAmmo').textContent='AMMO 3/3';
 let timer=setInterval(()=>{n--;$('countdown').textContent=n>0?n:'GO!';if(n<=0){clearInterval(timer);$('intro').classList.remove('show');game.started=true;last=performance.now();if(loopId)cancelAnimationFrame(loopId);loopId=requestAnimationFrame(tick)}},1000)
@@ -992,7 +1011,7 @@ $('accountOpen').onclick=openAccount;$('accountClose').onclick=closeAccount;$('a
 $('accountSignUp').onclick=async()=>{if(authBusy)return;const email=$('accountEmail').value.trim(),password=$('accountPassword').value,username=$('accountUsername').value.trim();if(username.length<3||username.length>18){accountMessage('Choose a username between 3 and 18 characters.');return}if(password.length<8){accountMessage('Use a password with at least 8 characters.');return}authBusy=true;accountMessage('Creating your account…');const {data,error}=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:'https://mrhampter-1.github.io/tide-pool-tussle/',data:{username}}});authBusy=false;if(error){accountMessage(error.message);return}if(data.session){accountMessage('Account created! Loading your cloud profile…');currentAccount=data.user;updateAccountButton();await refreshCreatorRole();await loadCloudSave()}else accountMessage('Account created! Check your email for the verification link, then return here and sign in.');};
 $('accountSignIn').onclick=async()=>{if(authBusy)return;const email=$('accountEmail').value.trim(),password=$('accountPassword').value;if(!email||!password){accountMessage('Enter your email and password.');return}authBusy=true;accountMessage('Signing in…');const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});authBusy=false;if(error){accountMessage(error.message);return}currentAccount=data.user;updateAccountButton();await refreshCreatorRole();await loadCloudSave();};
 $('accountSignOut').onclick=async()=>{const {error}=await supabaseClient.auth.signOut();if(error){accountMessage(error.message);return}currentAccount=null;creatorRoleActive=false;updateAccountButton();accountMessage('Signed out. Your local game save remains on this device.');};
-setup3D();renderLobby();renderWallet();renderQuests();renderDaily();renderCharacterRoad();renderClamRoad();renderProfile();renderSocial();renderAchievements();initAccountSystem();
+renderKrillEventBanner();setup3D();renderLobby();renderWallet();renderQuests();renderDaily();renderCharacterRoad();renderClamRoad();renderProfile();renderSocial();renderAchievements();initAccountSystem();
 window.tptSupabaseClient=supabaseClient;window.tptCurrentUser=()=>currentAccount;window.tptGameProfile=()=>profile;
 </script>
 <script src="tpt-social.js"></script>
