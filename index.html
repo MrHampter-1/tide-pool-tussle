@@ -792,13 +792,13 @@ function krillEventInfo(date=new Date()){
  if(month===0&&day===1)return {name:'New Year Krill Encounter',emoji:'🎆',date:'JANUARY 1'};
  return null;
 }
-function krillSpawnChance(date=new Date()){return 1e-14*(krillEventInfo(date)?1000000:1)}
+function krillSpawnChance(date=new Date()){return krillEventInfo(date)?1e-6:1e-14}
 function renderKrillEventBanner(){
  const el=$('krillEventBanner');if(!el)return;
  const event=krillEventInfo();
  if(!event){el.style.display='none';return}
  el.style.display='block';
- el.innerHTML='<strong>'+event.emoji+' '+event.name+' · 1,000,000× LEVEL 12 ODDS</strong><span>Today only: the elusive Level 12 bot is 1,000,000 times more likely to appear. Base odds are 1 in 100 trillion; event odds are 1 in 100 million per match.</span>';
+ el.innerHTML='<strong>'+event.emoji+' '+event.name+' · 1 IN 1,000,000 LEVEL 12 ODDS</strong><span>Today only: the elusive Level 12 bot has a 1-in-1,000,000 chance to appear per match. Normal odds are 1 in 100 trillion.</span>';
 }
 function startMatch(){
 matchNo++;renderKrillEventBanner();
