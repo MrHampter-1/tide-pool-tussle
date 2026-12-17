@@ -235,18 +235,18 @@ const clamMilestones=[
  {at:3500,label:'Legend of the Lagoon',reward:'Legend of the Lagoon title',type:'title',amount:'Legend of the Lagoon'}
 ];
 const achievementDefs=[
- {id:'first-match',name:'Into the Tide',desc:'Finish your first match.',stat:'matches',goal:1,reward:'First Wave title',type:'title',amount:'First Wave'},
- {id:'five-matches',name:'Regular at the Reef',desc:'Finish five matches.',stat:'matches',goal:5,reward:'Reef Regular title',type:'title',amount:'Reef Regular'},
- {id:'ten-kos',name:'Reef Rumbler',desc:'Earn ten KOs.',stat:'kos',goal:10,reward:'Reef Rumbler title',type:'title',amount:'Reef Rumbler'},
- {id:'first-win',name:'Top of the Tide',desc:'Win a Showdown match.',stat:'wins',goal:1,reward:'Top of the Tide title',type:'title',amount:'Top of the Tide'},
- {id:'two-brawlers',name:'Growing Roster',desc:'Unlock two brawlers.',stat:'unlocks',goal:2,reward:'Growing Roster title',type:'title',amount:'Growing Roster'},
- {id:'five-brawlers',name:'Full Tide Pool',desc:'Unlock all eight current Sea Dwellers.',stat:'unlocks',goal:8,reward:'Full Tide Pool title',type:'title',amount:'Full Tide Pool'},
+ {id:'first-match',name:'Into the Tide',desc:'Finish your first match.',stat:'matches',goal:1,reward:'100 Seashells',type:'seashells',amount:100},
+ {id:'five-matches',name:'Regular at the Reef',desc:'Finish five matches.',stat:'matches',goal:5,reward:'25 Pearls',type:'pearls',amount:25},
+ {id:'ten-kos',name:'Reef Rumbler',desc:'Earn ten KOs.',stat:'kos',goal:10,reward:'200 Seashells',type:'seashells',amount:200},
+ {id:'first-win',name:'Top of the Tide',desc:'Win a Showdown match.',stat:'wins',goal:1,reward:'1 Strength',type:'strength',amount:1},
+ {id:'two-brawlers',name:'Growing Roster',desc:'Unlock two brawlers.',stat:'unlocks',goal:2,reward:'30 Pearls',type:'pearls',amount:30},
+ {id:'five-brawlers',name:'Full Tide Pool',desc:'Unlock all eight current Sea Dwellers.',stat:'unlocks',goal:8,reward:'100 Crystals',type:'crystals',amount:100},
  {id:'first-prestige',name:'A New Current',desc:'Reach Prestige 1 with any brawler.',stat:'prestige',goal:1,reward:'Reef Veteran title',type:'title',amount:'Reef Veteran'},
- {id:'clam-500',name:'Clam Collector',desc:'Earn 500 lifetime Clams.',stat:'clams',goal:500,reward:'Clam Collector title',type:'title',amount:'Clam Collector'},
- {id:'all-abilities',name:'Tactical Tide',desc:'Choose a Tide Trick and Pearl Power for every brawler you own.',stat:'loadouts',goal:6,reward:'Tactical Tide title',type:'title',amount:'Tactical Tide'},
- {id:'skin-owner',name:'Style of the Sea',desc:'Unlock a non-default skin.',stat:'skins',goal:1,reward:'Coral Collector title',type:'title',amount:'Coral Collector'},
- {id:'krill-find',name:'A Krill-ion to One',desc:'Encounter the elusive Level 12 bot.',stat:'krill-found',goal:1,reward:'Secret achievement',type:'secret',secret:true},
- {id:'krill-defeat',name:'Krill or Be Krilled',desc:'Defeat a Level 12 bot in a later match than your discovery.',stat:'krill-defeated',goal:1,reward:'Progress toward The Krilluminati',type:'secret',secret:true}
+ {id:'clam-500',name:'Clam Collector',desc:'Earn 500 lifetime Clams.',stat:'clams',goal:500,reward:'250 Seashells',type:'seashells',amount:250},
+ {id:'all-abilities',name:'Tactical Tide',desc:'Choose a Tide Trick and Pearl Power for every brawler you own.',stat:'loadouts',goal:8,reward:'50 Pearls',type:'pearls',amount:50},
+ {id:'skin-owner',name:'Style of the Sea',desc:'Unlock a non-default skin.',stat:'skins',goal:1,reward:'300 Seashells',type:'seashells',amount:300},
+ {id:'krill-find',name:'A Krill-ion to One',desc:'Encounter the elusive Level 12 bot.',stat:'krill-found',goal:1,reward:'500 Seashells',type:'secret',amount:500,secret:true},
+ {id:'krill-defeat',name:'Krill or Be Krilled',desc:'Defeat a Level 12 bot in a later match than your discovery.',stat:'krill-defeated',goal:1,reward:'The Krilluminati title',type:'secret',amount:'The Krilluminati',secret:true}
 ];
 const skinThemes={
  riff:[{id:'default',name:'Wave Rider',rarity:'Default',hue:0,cost:0},{id:'sunlit',name:'Sunlit Glider',rarity:'Rare',hue:32,cost:250},{id:'storm',name:'Storm Current',rarity:'Epic',hue:185,cost:450},{id:'founder',name:'Founder Riff',rarity:'Creator Exclusive',hue:0,cost:0,effect:'founder',effectColor:'#45f0e6',accentColor:'#ffd166',exclusive:true},{id:'reefmas-courier',name:'Reefmas Courier',rarity:'Epic',hue:165,cost:500,event:'reefmas',currency:'gifties',desc:'A festive current-runner dressed to deliver gifts across the reef.'}],
@@ -765,8 +765,8 @@ function skinHueFor(id){return currentSkin(id).id==='miku'||currentSkin(id).id==
 function brawlerOwned(id){return profile.ownedBrawlers.includes(id)}
 function nextPrestigeGoal(id){const p=profile.prestige[id]||0;return Math.max(500,1000-p*100)}
 function addTitle(title){if(title&&!profile.earnedTitles.includes(title))profile.earnedTitles.push(title)}
-function recordKrillDiscovery(g){const rareBot=g&&g.fighters&&g.fighters.find(f=>!f.player&&f.level===12);if(!rareBot||profile.krillAchievements.found)return;profile.krillAchievements.found=true;profile.krillAchievements.foundMatchKey=g.matchKey;profile.achievementClaims.push('krill-find');saveProfile();renderAchievements();toast('SECRET ACHIEVEMENT: A Krill-ion to One!')}
-function recordKrillDefeat(g,target){if(!target||target.level!==12||!profile.krillAchievements.found||profile.krillAchievements.defeated||g.matchKey===profile.krillAchievements.foundMatchKey)return;profile.krillAchievements.defeated=true;profile.achievementClaims.push('krill-defeat');addTitle('The Krilluminati');saveProfile();renderAchievements();renderProfile();toast('SECRET ACHIEVEMENT COMPLETE: The Krilluminati!')}
+function recordKrillDiscovery(g){const rareBot=g&&g.fighters&&g.fighters.find(f=>!f.player&&f.level===12);if(!rareBot||profile.krillAchievements.found)return;profile.krillAchievements.found=true;profile.krillAchievements.foundMatchKey=g.matchKey;profile.achievementClaims.push('krill-find');grantReward('seashells',500);saveProfile();renderAchievements();renderWallet();toast('SECRET ACHIEVEMENT: A Krill-ion to One! +500 Seashells')}
+function recordKrillDefeat(g,target){if(!target||target.level!==12||!profile.krillAchievements.found||profile.krillAchievements.defeated||g.matchKey===profile.krillAchievements.foundMatchKey)return;profile.krillAchievements.defeated=true;profile.achievementClaims.push('krill-defeat');addTitle('The Krilluminati');saveProfile();renderAchievements();renderProfile();toast('SECRET ACHIEVEMENT COMPLETE: The Krilluminati title unlocked!')}
 function grantReward(type,amount){if(type==='gifties')profile.gifties=Math.max(0,(Number(profile.gifties)||0)+(Number(amount)||0));else if(type==='pearls')pearls+=Number(amount)||0;else if(type==='strength')strength+=Number(amount)||0;else if(type==='crystals')crystals+=Number(amount)||0;else if(type==='seashells')profile.seashells+=Number(amount)||0;else if(type==='title')addTitle(String(amount))}
 function activateTideTrick(f){if(!f||!f.alive||f.gadget<=0)return;const kit=abilityKits[f.b.id],load=f.loadout||ensureLoadout(f.b.id),trick=kit.tricks[load.trick||0];f.gadget--;const a=f.angle;
  if(trick.action==='dash'){f.x=Math.max(25,Math.min(875,f.x+Math.cos(a)*125));f.y=Math.max(25,Math.min(875,f.y+Math.sin(a)*125));f.shieldTime=0.45;f.shieldFactor=.65}
