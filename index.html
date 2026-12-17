@@ -386,7 +386,88 @@ function partBox(R,pv,root,x,y,z,w,h,d,color,rot=[0,0,0]){scenePart(R,pv,root,ge
 function partCylinder(R,pv,root,x,y,z,rb,rt,h,color,rot=[0,0,0]){scenePart(R,pv,root,getCylinder(R,rb,rt,h),x,y,z,color,rot[0],rot[1],rot[2])}
 function partTorus(R,pv,root,x,y,z,major,minor,color,rot=[0,0,0]){scenePart(R,pv,root,getTorus(R,major,minor),x,y,z,color,rot[0],rot[1],rot[2])}
 function partStar(R,pv,root,x,y,z,size,color,rot=[0,0,0]){scenePart(R,pv,root,getStar(R,size,size*.47,.075),x,y,z,color,rot[0],rot[1],rot[2])}
-function partFin(R,pv,root,side,color,detail,time=0){const pts=side>0?[[0,.22],[1.55,.36],[1.15,-.23],[.18,-.27]]:[[0,.22],[-1.55,.36],[-1.15,-.23],[-.18,-.27]];const flap=Math.sin(time*3+side)*.12;scenePart(R,pv,root,getPoly(R,`manta-fin-${side}`,pts,.12),0,1.25,0,color,0,0,side*(.05+flap));if(detail){const x=side*.81;partSphere(R,pv,root,x,1.26,.07,.55,.12,.23,'#55e5dd',[0,0,side*.15])}}
+function mantaFinPoint(side,u,v,layer=1,offset=0){
+ const clamp=(q,a,b)=>Math.max(a,Math.min(b,q));
+ // More unmistakable horizontal manta wings: long lateral span, a broad
+ // chord and nearly level leading/trailing edges with a rounded tapered tip.
+ const x=.29+1.16*u+.008*Math.sin(Math.PI*u)*(v-.5);
+ const leading=.145+.008*Math.sin(Math.PI*u);
+ const taper=Math.pow(clamp((1-u)/.32,0,1),.58);
+ const chord=.335*taper+.012;
+ const y=leading-chord*(1-v);
+ const z=.022+.060*Math.sin(Math.PI*u)*Math.sin(Math.PI*v)+.008*Math.sin(Math.PI*u)*(v-.5);
+ const thickness=(.018+.062*Math.sin(Math.PI*u)*Math.sin(Math.PI*v))*(.72+.28*(1-u));
+ return [side*x,y,z+layer*thickness*.5+offset];
+}
+function mantaFinNormal(side,u,v,layer=1){
+ const e=.001,clamp=(q,a,b)=>Math.max(a,Math.min(b,q));
+ const a=mantaFinPoint(side,clamp(u+e,0,1),v,layer),b=mantaFinPoint(side,clamp(u-e,0,1),v,layer);
+ const c=mantaFinPoint(side,u,clamp(v+e,0,1),layer),d=mantaFinPoint(side,u,clamp(v-e,0,1),layer);
+ const du=a.map((q,k)=>q-b[k]),dv=c.map((q,k)=>q-d[k]);
+ const cross=[du[1]*dv[2]-du[2]*dv[1],du[2]*dv[0]-du[0]*dv[2],du[0]*dv[1]-du[1]*dv[0]];
+ return vecNorm(cross.map(q=>q*side));
+}
+function getMantaFin(R,side=1){
+ return cachedMesh(R,`manta-fin-wide-level-v2-${side}`,()=>{
+  const p=[],n=[],idx=[],nu=42,nv=22;
+  for(const layer of [1,-1]){
+   const base=p.length/3;
+   for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){
+    const u=i/nu,v=j/nv;p.push(...mantaFinPoint(side,u,v,layer));n.push(...mantaFinNormal(side,u,v,layer));
+   }
+   for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){
+    const a=base+i*(nv+1)+j,b=a+nv+1,c=a+1,d=b+1;
+    if(layer>0)idx.push(a,b,c,b,d,c);else idx.push(a,c,b,b,c,d);
+   }
+  }
+  const addEdge=(u0,v0,u1,v1)=>{
+   const a=mantaFinPoint(side,u0,v0,1),b=mantaFinPoint(side,u1,v1,1),c=mantaFinPoint(side,u1,v1,-1),d=mantaFinPoint(side,u0,v0,-1);
+   const tangent=b.map((q,k)=>q-a[k]),thick=d.map((q,k)=>q-a[k]);
+   const nn=vecNorm([tangent[1]*thick[2]-tangent[2]*thick[1],tangent[2]*thick[0]-tangent[0]*thick[2],tangent[0]*thick[1]-tangent[1]*thick[0]]);
+   const base=p.length/3;for(const q of [a,b,c,d]){p.push(...q);n.push(...nn)}
+   idx.push(base,base+1,base+2,base,base+2,base+3);
+  };
+  for(let i=0;i<nu;i++){addEdge(i/nu,0,(i+1)/nu,0);addEdge(i/nu,1,(i+1)/nu,1)}
+  for(let j=0;j<nv;j++)addEdge(1,j/nv,1,(j+1)/nv);
+  return {p,n,i:idx};
+ });
+}
+function getMantaFinAccent(R,side=1){
+ return cachedMesh(R,`manta-fin-aqua-inlay-v2-${side}`,()=>{
+  const p=[],n=[],idx=[],nu=40,nv=5;
+  const bands=[{center:.885,width:.050},{center:.735,width:.014}];
+  for(const band of bands){
+   const base=p.length/3;
+   for(let i=0;i<=nu;i++){
+    const u=.10+.79*(i/nu);
+    const taper=Math.sin(Math.PI*i/nu);
+    const halfWidth=band.width*(.20+.80*taper);
+    for(let j=0;j<=nv;j++){
+     const v=band.center-halfWidth+(2*halfWidth)*(j/nv);
+     p.push(...mantaFinPoint(side,u,v,1,.014));
+     n.push(...mantaFinNormal(side,u,v,1));
+    }
+   }
+   for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){
+    const a=base+i*(nv+1)+j,b=a+nv+1,c=a+1,d=b+1;
+    if(side>0)idx.push(a,b,c,b,d,c);else idx.push(a,c,b,b,c,d);
+   }
+  }
+  return {p,n,i:idx};
+ });
+}
+function partFin(R,pv,root,side,color,detail,time=0,move=0,superPulse=0){
+ // Wide, level pectoral fins retain a natural manta taper and shoulder flap.
+ const idle=Math.sin(time*2.15+side*.25)*.010;
+ const swim=Math.sin(time*8.2+side*.35)*move*.032;
+ const surge=Math.sin(time*17)*superPulse*.040;
+ const flap=idle+swim+surge;
+ const pivot=matMul(matT(side*.30,1.20,0),matMul(matRZ(side*flap),matT(-side*.30,-1.20,0)));
+ const finRoot=matMul(root,pivot);
+ scenePart(R,pv,finRoot,getMantaFin(R,side),0,1.20,0,color);
+ // Aqua marking is an inlay sampled from the exact same top surface as the fin.
+ scenePart(R,pv,finRoot,getMantaFinAccent(R,side),0,1.20,0,'#57ded7');
+}
 function partSegment(R,pv,root,a,b,r,color){const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],len=Math.hypot(dx,dy,dz),mid=[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2],rx=Math.acos(Math.max(-1,Math.min(1,dy/(len||1)))),ry=Math.atan2(dx,dz);partCylinder(R,pv,root,mid[0],mid[1],mid[2],r,r,len,color,[rx,ry,0]);partSphere(R,pv,root,a[0],a[1],a[2],r*1.04,r*1.04,r*1.04,color);partSphere(R,pv,root,b[0],b[1],b[2],r*1.04,r*1.04,r*1.04,color)}
 function drawCharacter(R,b,time,root,detail=true,flash=false){
  const P=(...args)=>partSphere(R,pv,root,...args),B=(...args)=>partBox(R,pv,root,...args),C=(...args)=>partCylinder(R,pv,root,...args),T=(...args)=>partTorus(R,pv,root,...args),S=(...args)=>partStar(R,pv,root,...args),L=(...args)=>partSegment(R,pv,root,...args);
