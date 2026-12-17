@@ -169,6 +169,8 @@ input,select{width:100%;padding:10px 11px;border:1px solid #60b8b8;border-radius
  .hero{min-height:280px}
  .mobilePad{width:82px;height:82px}
 }
+
+.krill-event-banner{margin:0 0 14px;padding:14px 18px;text-align:center;border:2px solid #b9a4ff;border-radius:15px;background:radial-gradient(ellipse at 50% 0%,#55428e,#172e56 72%);box-shadow:0 8px 22px #001b2b77;color:#f5efff}.krill-event-banner strong{display:block;font-size:clamp(18px,3vw,25px);letter-spacing:1px;color:#e8dfff}.krill-event-banner span{display:block;margin-top:4px;font-size:13px;color:#e0d8ff}
 </style>
 </head>
 <body>
@@ -176,6 +178,7 @@ input,select{width:100%;padding:10px 11px;border:1px solid #60b8b8;border-radius
 <main>
 <section id="lobby" class="screen active">
 <div class="hubNav"><button class="dark small" data-hub="characterRoad">CHARACTER ROAD</button><button class="dark small" data-hub="clamRoad">CLAM ROAD</button><button class="dark small" data-hub="skins">SKIN COLLECTION</button><button class="dark small" data-hub="achievements">ACHIEVEMENTS</button><button class="dark small" data-hub="profile">PROFILE / BATTLE CARD</button><button class="dark small" data-hub="social">FRIENDS & TRIBES</button><button class="dark small reefmas-nav" data-hub="reefmas">🎁 REEFMAS SHOP</button><button class="dark small" id="devGiftiesBtn" type="button" onclick="grantDevGifties()">🧪 +5,000 TEST GIFTIES</button></div>
+<div id="krillEventBanner" class="krill-event-banner" role="status" aria-live="polite" style="display:none"></div>
 <div class="reefmas-banner"><div class="reefmas-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="reefmas-banner-copy"><span class="reefmas-kicker">❄ WINTER FESTIVAL · UNDER THE SEA ❄</span><strong>REEFMAS</strong><span>Warm currents, chilly waters, and gifts from the deep.</span></div><div class="reefmas-gifts" aria-hidden="true"><span>🎁</span><span>🫧</span><span>🎁</span></div></div>
 <div class="lobby">
 <aside class="panel"><h3>YOUR SEA DWELLER</h3><div class="card" style="text-align:center"><div id="miniHero"><img id="miniHeroImg" class="characterPortrait" alt="Selected brawler 3D model"></div><b id="miniHeroName">Riff</b><p class="tiny muted" id="miniHeroLevel">Power 1</p><button class="secondary" id="chooseBrawler">CHOOSE SEA DWELLER</button></div><button class="dark small" id="openUpgrade">Upgrade Sea Dweller</button><div class="card"><b>QUEST BOARD</b><p class="tiny muted">Matches update your stats and quests. Earn resources from Drops and the Tide Pass.</p><div id="questLobby"></div><button class="dark small" id="questsBtn">VIEW QUESTS</button></div></aside>
@@ -862,10 +865,26 @@ const spawnPoints=[[450,105],[650,145],[790,330],[760,620],[600,790],[300,790],[
 const obstacles=[[300,300,52],[600,300,48],[450,500,62],[280,650,43],[650,650,45]];
 function rollBotPowerLevel(playerLevel){const base=Math.max(1,Math.min(11,Math.floor(Number(playerLevel)||1))),low=Math.max(1,base-2),high=Math.min(11,base+2);return low+Math.floor(Math.random()*(high-low+1))}
 function fighter(i,isPlayer=false,forcedBotLevel=null){const owned=profile.ownedBrawlers.map(id=>brawlers.findIndex(b=>b.id===id)).filter(x=>x>=0);let bi=isPlayer?selected:(owned.length?owned[(i-1)%owned.length]:(i+1)%brawlers.length),b=brawlers[bi],sp=spawnPoints[i],lv=isPlayer?levels[bi]:(forcedBotLevel??rollBotPowerLevel(levels[selected])),load=profile.loadouts[b.id]||{trick:0,pearl:0},relics=isPlayer?(profile.equippedRelics[b.id]||[0]):[];return {x:sp[0],y:sp[1],vx:0,vy:0,r:22,hp:b.hp+(lv-1)*150,max:b.hp+(lv-1)*150,bi,b,level:lv,player:isPlayer,alive:true,cd:0,ammo:3,reloadTimer:0,super:0,gadget:2,angle:0,botThink:isPlayer?0:Math.random()*.35,aiTarget:null,aiAimOffset:0,botFireDelay:.6+Math.random()*.8,gear:isPlayer?(relics[0]??-1):-1,relics,loadout:load,pearlEffect:(abilityKits[b.id]?.pearls?.[load.pearl]?.effect||null),skinHue:isPlayer?skinHueFor(b.id):0,flash:0,moving:0,attackAnim:0,superAnim:0,shieldTime:0,shieldFactor:1}}
+function krillEventInfo(date=new Date()){
+ const month=date.getMonth(),day=date.getDate();
+ if(month===4&&day===3)return {name:'May 3 Krill Encounter',emoji:'🌌',date:'MAY 3'};
+ if(month===11&&day===25)return {name:'Reefmas Krill Encounter',emoji:'🎄',date:'DECEMBER 25'};
+ if(month===0&&day===1)return {name:'New Year Krill Encounter',emoji:'🎆',date:'JANUARY 1'};
+ return null;
+}
+function krillSpawnChance(date=new Date()){return 1e-14*(krillEventInfo(date)?45:1)}
+function renderKrillEventBanner(){
+ const el=$('krillEventBanner');if(!el)return;
+ const event=krillEventInfo();
+ if(!event){el.style.display='none';return}
+ el.style.display='block';
+ el.innerHTML='<strong>'+event.emoji+' '+event.name+' · 45× LEVEL 12 ODDS</strong><span>Today only: the elusive Level 12 bot is 45 times more likely to appear. Base odds are 1 in 100 trillion; event odds are 1 in about 2.22 trillion per match.</span>';
+}
 function startMatch(){
 matchNo++;
-// One roll per match: 1e-14 probability = 0.000000000001% (1 in 100 trillion).
-const level12BotIndex=Math.random()<1e-14?1+Math.floor(Math.random()*9):-1;
+// One roll per match. Base odds: 1e-14; special-date odds: 45x base.
+renderKrillEventBanner();
+const level12BotIndex=Math.random()<krillSpawnChance()?1+Math.floor(Math.random()*9):-1;
 let fighters=Array.from({length:10},(_,i)=>fighter(i,i===0,i===level12BotIndex?12:null));game={fighters,bullets:[],fx:[],time:0,ring:620,started:false,over:false,kos:0,matchKey:'krill-'+Date.now()+'-'+Math.random().toString(36).slice(2)};recordKrillDiscovery(game);showScreen('battle');$('end').classList.remove('show');$('intro').classList.add('show');
 $('battleCards').innerHTML=fighters.map((f,i)=>`<div class="battlecard"><div class="emoji">${characterArt(f.b)}</div><b>${f.player?'YOU':`BOT ${i}`}</b><small>${f.b.name}</small><small>${f.level===12?'🌌 ELUSIVE · POWER 12':'Power '+f.level}</small><small>${f.player&&passOwned==='premium'?'🌟 TIDEMASTER':''}</small></div>`).join('');
 let n=3;$('countdown').textContent=n;$('gameHealth').textContent='❤️ '+fighters[0].hp;$('gameAlive').textContent='Fighters: 10';$('gameSuper').textContent='SUPER 0%';$('gameAmmo').textContent='AMMO 3/3';
@@ -1171,7 +1190,7 @@ document.addEventListener('click',function(e){
   e.preventDefault();e.stopPropagation();
   try{startMatch()}catch(err){console.error('Showdown launch failed:',err);toast('Showdown could not start: '+(err&&err.message?err.message:'unknown error'))}
 },true);
-setup3D();renderLobby();renderWallet();renderQuests();
+renderKrillEventBanner();setup3D();renderLobby();renderWallet();renderQuests();
 renderDaily();renderCharacterRoad();renderClamRoad();renderProfile();renderSocial();renderAchievements();
 window.tptGameProfile=()=>profile;window.tptShowScreen=showScreen;
 
