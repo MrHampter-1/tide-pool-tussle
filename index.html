@@ -195,6 +195,17 @@ input,select{width:100%;padding:10px 11px;border:1px solid #60b8b8;border-radius
 @media(max-width:780px){.updateHubLayout{grid-template-columns:1fr}.updateHubHeroArt{right:3%;opacity:.16}.updateHubSide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.updateHubSideCard{margin:0}}
 @media(max-width:520px){.updateHubSide{grid-template-columns:1fr}.updateHubFilters button{flex:1 1 42%}}
 
+
+/* Closed Early Access gate */
+#earlyAccessGate{position:fixed;inset:0;z-index:10050;display:none;place-items:center;padding:18px;background:radial-gradient(ellipse at 50% 0%,#176c78,#062d3d 70%);color:#effffb}
+#earlyAccessGate.show{display:grid}
+.earlyAccessCard{width:min(520px,100%);padding:clamp(20px,4vw,32px);border:2px solid #70d5ca;border-radius:22px;background:linear-gradient(150deg,#10596a,#073748);box-shadow:0 24px 80px #00121dcc;text-align:center}
+.earlyAccessIcon{font-size:58px;line-height:1.2}
+.earlyAccessCard h1{color:#fff1bd;font-size:clamp(25px,5vw,36px);margin:10px 0}
+.earlyAccessCard p{color:#d1eee9;line-height:1.6}
+.earlyAccessCard .earlyAccessStatus{margin:14px 0;padding:11px;border-radius:12px;background:#062e40;border:1px solid #428f96;color:#bfeee5;font-size:13px}
+.earlyAccessCard button{margin:5px}
+
 </style>
 </head>
 <body>
@@ -259,6 +270,19 @@ input,select{width:100%;padding:10px 11px;border:1px solid #60b8b8;border-radius
 <div id="end" class="overlay"><div class="overlayBox"><div class="resultStage"><img id="resultCharacter" class="resultCharacter" alt="Sea Dweller result animation"><div><div id="resultPlace" class="resultPlace">1ST PLACE</div><h1 id="endTitle">VICTORY!</h1></div></div><p id="endText"></p><div class="hero-actions"><button id="again">PLAY AGAIN</button><button class="secondary" id="returnLobby">RETURN TO LOBBY</button></div></div></div>
 </div><p class="tiny muted">Controls: WASD / arrow keys to move · mouse to aim and fire · press X or click the scroll wheel for Auto Aim · Space for Super · E for Tide Trick. Touch: left side moves, right side aims and fires.</p></section>
 </main><canvas id="modelRenderBuffer" width="256" height="256" aria-hidden="true"></canvas><div id="toast"></div>
+
+<div id="earlyAccessGate" role="dialog" aria-modal="true" aria-labelledby="earlyAccessHeading">
+  <div class="earlyAccessCard">
+    <div class="earlyAccessIcon" aria-hidden="true">🔒🌊</div>
+    <div class="updateHubEyebrow">TIDE POOL TUSSLE · CLOSED PLAYTEST</div>
+    <h1 id="earlyAccessHeading">Early Access</h1>
+    <p>Tide Pool Tussle is currently in a closed playtest. Only players whose account email has been approved by the developer can enter.</p>
+    <div id="earlyAccessStatus" class="earlyAccessStatus" aria-live="polite">Checking your invitation status…</div>
+    <button id="earlyAccessAccountBtn">SIGN IN / CREATE ACCOUNT</button>
+    <button id="earlyAccessRetryBtn" class="secondary">CHECK ACCESS AGAIN</button>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <div id="accountModal" role="dialog" aria-modal="true" aria-labelledby="accountHeading"><div class="accountBox"><h2 id="accountHeading">🌊 Tide Pool Tussle Account</h2><div id="accountStatus" class="accountStatus">Sign in or create an account to sync your progress.</div><label for="accountUsername">Username (new accounts)</label><input id="accountUsername" maxlength="18" autocomplete="username" placeholder="Your reef name"><label for="accountEmail">Email</label><input id="accountEmail" type="email" autocomplete="email" placeholder="you@example.com"><label for="accountPassword">Password</label><input id="accountPassword" type="password" autocomplete="current-password" placeholder="At least 8 characters"><div class="accountActions"><button id="accountSignIn">SIGN IN</button><button class="secondary" id="accountSignUp">CREATE ACCOUNT</button><button class="dark" id="accountSignOut" style="display:none">SIGN OUT</button><button class="dark" id="accountClose">CLOSE</button></div><p class="accountHint">New accounts may need to verify their email before signing in. Your password is handled by Supabase and is never stored in this game.</p></div></div>
 <script>
@@ -1041,6 +1065,41 @@ const TPT_UPDATE_ENTRIES = [
   {id:'update-hub-welcome',type:'announcement',title:'Welcome to the Update Hub',date:'2026-12-17',version:'Update Hub Preview',summary:'This is the official home for Tide Pool Tussle news. Future announcements, release notes, balance changes, and developer updates will appear here.',details:'The Update Hub is being introduced as the central place to follow the game. Patch notes will be organized newest first, and major announcements will be highlighted.'}
 ];
 let tptUpdateFilter='all';
+
+let tptEarlyAccessAllowed=false;
+let tptEarlyAccessChecking=false;
+function showEarlyAccessGate(message){
+  const gate=$('earlyAccessGate');if(!gate)return;
+  $('earlyAccessStatus').textContent=message||'This account has not been approved for the closed playtest yet.';
+  gate.classList.add('show');
+  document.body.classList.add('early-access-locked');
+}
+function hideEarlyAccessGate(){
+  $('earlyAccessGate')?.classList.remove('show');
+  document.body.classList.remove('early-access-locked');
+}
+async function checkEarlyAccess(){
+  if(tptEarlyAccessChecking)return false;
+  tptEarlyAccessChecking=true;
+  if(!currentAccount){
+    tptEarlyAccessAllowed=false;
+    showEarlyAccessGate('Sign in with the email address you shared with the developer. Guest access is disabled during Closed Early Access.');
+    tptEarlyAccessChecking=false;return false;
+  }
+  try{
+    const {data,error}=await supabaseClient.rpc('tpt_is_early_access_approved');
+    if(error)throw error;
+    tptEarlyAccessAllowed=data===true;
+    if(tptEarlyAccessAllowed){hideEarlyAccessGate();accountMessage('Your account is approved for Closed Early Access. Welcome to the reef!');}
+    else showEarlyAccessGate('Your account is not approved yet. Ask the developer to approve the email address on your Tide Pool Tussle account, then check again.');
+  }catch(error){
+    tptEarlyAccessAllowed=false;
+    showEarlyAccessGate('We could not verify your invitation. Please try again later. If this continues, the Early Access database setup may still be pending.');
+    console.warn('Early Access verification failed:',error);
+  }finally{tptEarlyAccessChecking=false}
+  return tptEarlyAccessAllowed;
+}
+
 function renderUpdateHub(){
   const feed=$('updateHubFeed');if(!feed)return;
   const sorted=[...TPT_UPDATE_ENTRIES].sort((a,b)=>b.date.localeCompare(a.date));
@@ -1231,12 +1290,12 @@ function closeAccount(){ $('accountModal').classList.remove('open'); }
 function updateAccountButton(){const b=$('accountOpen');if(!b)return;b.textContent=currentAccount?'ACCOUNT: '+(profile.username||currentAccount.email||'SIGNED IN'):'ACCOUNT: GUEST';$('accountSignOut').style.display=currentAccount?'inline-block':'none';$('accountSignIn').style.display=currentAccount?'none':'inline-block';$('accountSignUp').style.display=currentAccount?'none':'inline-block';$('accountUsername').style.display=currentAccount?'none':'block';}
 async function refreshCreatorRole(){creatorRoleActive=false;if(!currentAccount||!supabaseClient){if(profile.equippedSkins.riff==='founder')profile.equippedSkins.riff='default';profile.ownedSkins.riff=(profile.ownedSkins.riff||['default']).filter(x=>x!=='founder');return}const {data,error}=await supabaseClient.from('player_roles').select('role').eq('user_id',currentAccount.id);if(error){console.warn('Role lookup failed',error.message);return}creatorRoleActive=(data||[]).some(x=>x.role==='creator');profile.earnedTitles=profile.earnedTitles.filter(t=>t!=='Creator');if(creatorRoleActive&&!profile.earnedTitles.includes('Creator'))profile.earnedTitles.push('Creator');if(creatorRoleActive){profile.ownedSkins.riff=profile.ownedSkins.riff||['default'];if(!profile.ownedSkins.riff.includes('founder'))profile.ownedSkins.riff.push('founder')}else{profile.ownedSkins.riff=(profile.ownedSkins.riff||['default']).filter(x=>x!=='founder');if(profile.equippedSkins.riff==='founder')profile.equippedSkins.riff='default';if(profile.battleCard.title==='Creator')profile.battleCard.title='New Wave'}saveProfile();renderProfile();renderSkins();renderLobby();}
 async function loadCloudSave(){if(!currentAccount||!supabaseClient)return;const {data,error}=await supabaseClient.from('player_saves').select('save_data').eq('user_id',currentAccount.id).maybeSingle();if(error){console.warn('Cloud save read failed',error.message);accountMessage('Signed in, but cloud save could not be loaded: '+error.message);return}if(data?.save_data&&typeof data.save_data==='object'){const remote=JSON.stringify(data.save_data),local=localStorage.getItem('tidePoolTussleProfile'),reloadKey='tptCloudReload:'+currentAccount.id,lastReload=sessionStorage.getItem(reloadKey);if(remote!==local&&lastReload!==remote){sessionStorage.setItem(reloadKey,remote);localStorage.setItem('tidePoolTussleProfile',remote);accountMessage('Cloud save loaded! Refreshing your game…');location.reload();return}if(remote!==local){accountMessage('Account connected! Your cloud save was loaded.');return}sessionStorage.removeItem(reloadKey);accountMessage('Account connected! Your cloud save is up to date.')}else{const {error:writeError}=await supabaseClient.from('player_saves').upsert({user_id:currentAccount.id,save_data:profile},{onConflict:'user_id'});if(writeError){accountMessage('Signed in, but initial cloud save failed: '+writeError.message);return}accountMessage('Account connected! Your current progress is now backed up online.')}}
-async function initAccountSystem(){if(!supabaseClient){$('accountOpen').textContent='ACCOUNT UNAVAILABLE';return}const {data:{session}}=await supabaseClient.auth.getSession();currentAccount=session?.user||null;updateAccountButton();if(currentAccount){await refreshCreatorRole();await loadCloudSave()}supabaseClient.auth.onAuthStateChange((_event,session)=>{const next=session?.user||null;if(next?.id!==currentAccount?.id){currentAccount=next;updateAccountButton();if(currentAccount){setTimeout(async()=>{await refreshCreatorRole();await loadCloudSave()},0)}else{creatorRoleActive=false;updateAccountButton()}}});}
+async function initAccountSystem(){if(!supabaseClient){$('accountOpen').textContent='ACCOUNT UNAVAILABLE';showEarlyAccessGate('Account services are unavailable, so Early Access cannot verify your invitation.');return}const {data:{session}}=await supabaseClient.auth.getSession();currentAccount=session?.user||null;updateAccountButton();if(currentAccount){await refreshCreatorRole();await loadCloudSave()}await checkEarlyAccess();supabaseClient.auth.onAuthStateChange((_event,session)=>{const next=session?.user||null;if(next?.id!==currentAccount?.id){currentAccount=next;updateAccountButton();if(currentAccount){setTimeout(async()=>{await refreshCreatorRole();await loadCloudSave();await checkEarlyAccess()},0)}else{creatorRoleActive=false;updateAccountButton();checkEarlyAccess()}}});}
 $('accountOpen').onclick=openAccount;$('accountClose').onclick=closeAccount;$('accountModal').addEventListener('click',e=>{if(e.target===$('accountModal'))closeAccount()});
-$('accountSignUp').onclick=async()=>{if(authBusy)return;const email=$('accountEmail').value.trim(),password=$('accountPassword').value,username=$('accountUsername').value.trim();if(username.length<3||username.length>18){accountMessage('Choose a username between 3 and 18 characters.');return}if(password.length<8){accountMessage('Use a password with at least 8 characters.');return}authBusy=true;accountMessage('Creating your account…');const {data,error}=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:'https://mrhampter-1.github.io/tide-pool-tussle/',data:{username}}});authBusy=false;if(error){accountMessage(error.message);return}if(data.session){accountMessage('Account created! Loading your cloud profile…');currentAccount=data.user;updateAccountButton();await refreshCreatorRole();await loadCloudSave()}else accountMessage('Account created! Check your email for the verification link, then return here and sign in.');};
-$('accountSignIn').onclick=async()=>{if(authBusy)return;const email=$('accountEmail').value.trim(),password=$('accountPassword').value;if(!email||!password){accountMessage('Enter your email and password.');return}authBusy=true;accountMessage('Signing in…');const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});authBusy=false;if(error){accountMessage(error.message);return}currentAccount=data.user;updateAccountButton();await refreshCreatorRole();await loadCloudSave();};
+$('accountSignUp').onclick=async()=>{if(authBusy)return;const email=$('accountEmail').value.trim(),password=$('accountPassword').value,username=$('accountUsername').value.trim();if(username.length<3||username.length>18){accountMessage('Choose a username between 3 and 18 characters.');return}if(password.length<8){accountMessage('Use a password with at least 8 characters.');return}authBusy=true;accountMessage('Creating your account…');const {data,error}=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:'https://mrhampter-1.github.io/tide-pool-tussle/',data:{username}}});authBusy=false;if(error){accountMessage(error.message);return}if(data.session){accountMessage('Account created! Checking Early Access invitation…');currentAccount=data.user;updateAccountButton();await refreshCreatorRole();await loadCloudSave();await checkEarlyAccess()}else accountMessage('Account created! Check your email for the verification link, then sign in. Your account will need approval before entering Closed Early Access.');};
+$('accountSignIn').onclick=async()=>{if(authBusy)return;const email=$('accountEmail').value.trim(),password=$('accountPassword').value;if(!email||!password){accountMessage('Enter your email and password.');return}authBusy=true;accountMessage('Signing in…');const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});authBusy=false;if(error){accountMessage(error.message);return}currentAccount=data.user;updateAccountButton();await refreshCreatorRole();await loadCloudSave();await checkEarlyAccess();};
 $('accountSignOut').onclick=async()=>{const {error}=await supabaseClient.auth.signOut();if(error){accountMessage(error.message);return}currentAccount=null;creatorRoleActive=false;updateAccountButton();accountMessage('Signed out. Your local game save remains on this device.');};
-refreshUpdateHubBadge();renderKrillEventBanner();setup3D();renderLobby();renderWallet();renderQuests();renderDaily();renderCharacterRoad();renderClamRoad();renderProfile();renderSocial();renderAchievements();initAccountSystem();
+$('earlyAccessAccountBtn').onclick=openAccount;$('earlyAccessRetryBtn').onclick=checkEarlyAccess;refreshUpdateHubBadge();renderKrillEventBanner();setup3D();renderLobby();renderWallet();renderQuests();renderDaily();renderCharacterRoad();renderClamRoad();renderProfile();renderSocial();renderAchievements();initAccountSystem();
 window.tptSupabaseClient=supabaseClient;window.tptCurrentUser=()=>currentAccount;window.tptGameProfile=()=>profile;
 </script>
 <script src="tpt-social.js"></script>
