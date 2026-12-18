@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tide Pool Tussle — Character Workshop</title>
+<style>
+:root{color-scheme:dark;--sea:#07384a;--panel:#0b5265;--aqua:#48c7c5;--gold:#ffd166;--foam:#e8fbf5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#1b8191,#052b3b 70%);color:#f4fffc;font:15px Trebuchet MS,Arial,sans-serif}
+header{padding:18px 22px;background:#042d3cee;border-bottom:2px solid var(--aqua);position:sticky;top:0;z-index:2}h1{margin:0;font-size:clamp(20px,4vw,30px)}header p{margin:5px 0 0;color:#bce9e2}
+main{max-width:1200px;margin:auto;padding:18px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:15px}
+.panel{background:linear-gradient(160deg,#116477,#084456);border:2px solid #49aeb1;border-radius:16px;padding:14px;box-shadow:0 10px 25px #00202b55}
+h2{margin:0 0 12px}.roster{display:grid;gap:7px}.roster button,.action{border:0;border-radius:10px;padding:10px 12px;font:inherit;font-weight:bold;cursor:pointer;background:#0b5366;color:white;text-align:left}.roster button.active{outline:2px solid var(--gold);background:#16778a}
+label{display:block;font-size:12px;font-weight:bold;color:#c6ece5;margin:10px 0 4px}input,select,textarea{width:100%;padding:10px;border:1px solid #60b8b8;border-radius:9px;background:#063b4d;color:#f3fffc;font:inherit}textarea{min-height:76px;resize:vertical}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.wide{grid-column:1/-1}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.action{background:var(--gold);color:#183b43;text-align:center}.action.secondary{background:#d9f4ed}.action.dark{background:#145b6d;color:white}
+.preview{display:flex;gap:12px;align-items:center;padding:12px;background:#073b4c;border:1px solid #60b8b8;border-radius:12px;margin-bottom:12px}.emoji{font-size:44px}.preview strong{font-size:20px}.hint{font-size:12px;color:#bce5de;line-height:1.5}.status{padding:10px;border-radius:9px;background:#063849;margin-top:10px;min-height:38px}
+@media(max-width:760px){main{grid-template-columns:1fr}.roster{grid-template-columns:repeat(2,minmax(0,1fr))}.fields{grid-template-columns:1fr}.wide{grid-column:auto}header{position:static}}
+</style>
+</head>
+<body>
+<header><h1>🌊 Tide Pool Tussle — Character Workshop</h1><p>Dev Build character editor · Make a draft, then export it for review.</p></header>
+<main>
+<aside class="panel"><h2>Sea Dwellers</h2><div id="roster" class="roster"></div><div class="actions"><button class="action secondary" id="newChar">＋ New Character</button></div><p class="hint">Choose a character to edit. Your work is saved in this browser automatically.</p></aside>
+<section class="panel">
+<div class="preview"><div class="emoji" id="previewEmoji">🐟</div><div><strong id="previewName">Riff</strong><div id="previewMeta" class="hint">Starter · Common · Controller</div></div></div>
+<h2>Character Details</h2>
+<form id="editor" class="fields">
+<div><label for="id">Character ID</label><input id="id" required pattern="[a-z0-9-]+" title="Use lowercase letters, numbers, and hyphens"></div>
+<div><label for="name">Name</label><input id="name" required></div>
+<div><label for="emoji">Emoji / Icon</label><input id="emoji" maxlength="8"></div>
+<div><label for="rarity">Rarity</label><select id="rarity"><option>Starter · Common</option><option>Common</option><option>Rare</option><option>Super Rare</option><option>Epic</option><option>Mythic</option><option>Legendary</option></select></div>
+<div><label for="cls">Class</label><select id="cls"><option>Controller</option><option>Tank</option><option>Damage Dealer</option><option>Assassin</option><option>Support</option></select></div>
+<div><label for="hp">Health</label><input id="hp" type="number" min="1" step="1"></div>
+<div><label for="speed">Movement Speed</label><input id="speed" type="number" min="1" step="1"></div>
+<div><label for="range">Attack Range</label><input id="range" type="number" min="1" step="1"></div>
+<div><label for="damage">Attack Damage</label><input id="damage" type="number" min="0" step="1"></div>
+<div><label for="rate">Attack Delay (seconds)</label><input id="rate" type="number" min="0.05" step="0.01"></div>
+<div><label for="reload">Reload Time (seconds)</label><input id="reload" type="number" min="0.05" step="0.01"></div>
+<div><label for="shots">Projectiles per Attack</label><input id="shots" type="number" min="1" step="1"></div>
+<div><label for="spread">Projectile Spread</label><input id="spread" type="number" min="0" step="0.01"></div>
+<div><label for="projectileSpeed">Projectile Speed</label><input id="projectileSpeed" type="number" min="1" step="1"></div>
+<div><label for="color">Character Color</label><input id="color" type="color"></div>
+<div><label for="superType">Super Type (Dev Build key)</label><input id="superType"></div>
+<div><label for="attack">Main Attack Name</label><input id="attack"></div>
+<div><label for="super">Super Name</label><input id="super"></div>
+<div><label for="gadget">Gadget Name</label><input id="gadget"></div>
+<div><label for="pearl">Pearl Power Name</label><input id="pearl"></div>
+<div class="wide"><label for="desc">Short Description</label><textarea id="desc"></textarea></div>
+<div class="wide"><label for="lore">Character Lore</label><textarea id="lore"></textarea></div>
+</form>
+<div class="actions"><button class="action" id="save">Save Character</button><button class="action secondary" id="exportOne">Export This Character</button><button class="action secondary" id="exportAll">Export Full Roster</button><button class="action dark" id="importFile">Import JSON</button><input id="file" type="file" accept=".json,application/json" hidden></div>
+<div id="status" class="status" role="status">Ready. Select a Sea Dweller to begin.</div>
+<p class="hint"><b>Important:</b> This workshop edits a local draft only. It does not change the live game or publish changes. Export the JSON and send it to the project owner for review. Some fields (especially Super Type) need matching game code before they affect gameplay.</p>
+</section>
+</main>
+<script>
+const starterRoster=[
+{id:'riff',name:'Riff',emoji:'🐟',rarity:'Starter · Common',cls:'Controller',hp:3400,speed:205,range:270,desc:'A curious manta ray who rides reef currents and flicks sweeping waves at anyone in the way.',attack:'Wave Flick',super:'Riptide',gadget:'Current Skip',pearl:'Foam Guard',color:'#25b9c2',damage:360,rate:.62,reload:1.25,shots:1,spread:0,projectileSpeed:455,superType:'riptide',lore:'Riff grew up exploring hidden reef passages. After discovering how currents could carry even the smallest swimmer, Riff learned to turn the tide into a playful but powerful force.'},
+{id:'clack',name:'Clack',emoji:'🦀',rarity:'Rare',cls:'Tank',hp:4800,speed:165,range:195,desc:'A stubborn coconut crab with a massive reef-covered shell and one oversized claw.',attack:'Shell Slam',super:'Coconut Crash',gadget:'Shell Brace',pearl:'Barnacle Guard',color:'#e77b55',damage:170,rate:.82,reload:1.85,shots:3,spread:.34,projectileSpeed:390,superType:'slam',lore:'Clack made a home inside a sunken coconut shell. When rough currents began scattering the reef homes nearby, Clack decided to become the reef’s biggest and bravest shield.'},
+{id:'prickle',name:'Prickle',emoji:'🐡',rarity:'Super Rare',cls:'Damage Dealer',hp:3200,speed:185,range:325,desc:'A daring pufferfish adventurer who fires sharp spines with remarkable precision.',attack:'Spine Shot',super:'Spine Barrage',gadget:'Puff Up',pearl:'Deep Pressure',color:'#ffc34d',damage:560,rate:.88,reload:1.6,shots:1,spread:0,projectileSpeed:570,superType:'fan',lore:'Prickle mapped the reef’s trickiest tunnels and learned to defend every discovery. A collection of polished diving goggles and a fearless attitude make Prickle impossible to miss.'},
+{id:'murk',name:'Murk',emoji:'🦑',rarity:'Epic',cls:'Assassin',hp:2850,speed:245,range:350,desc:'A mysterious squid rogue who slips through the blue and appears where opponents least expect.',attack:'Ink Dart',super:'Blackwater Blink',gadget:'Ink Feint',pearl:'Darkwater',color:'#9c82e8',damage:310,rate:.49,reload:.95,shots:1,spread:0,projectileSpeed:525,superType:'blink',lore:'Murk once guided lost travelers through the darkest trenches. After learning every shadow and shortcut, Murk became the reef’s most elusive protector.'},
+{id:'yaz',name:'Yaz',emoji:'🪼',rarity:'Mythic',cls:'Damage Dealer',hp:3700,speed:225,range:210,desc:'A mischievous lion’s-mane jellyfish fighter with glowing tentacles and sweeping water attacks.',attack:'Tidal Slash',super:'Rushing Tide',gadget:'Jellyfish Juke',pearl:'Glowing Current',color:'#a66be8',damage:155,rate:.66,reload:1.45,shots:3,spread:.25,projectileSpeed:415,superType:'tidal',lore:'Yaz learned to dance through the reef’s strongest currents, turning each sweeping motion into a ribbon of water. Starfish and pearls decorate a flowing mane that glows in the deep.'},
+{id:'inkwell',name:'Inkwell',emoji:'🐙',rarity:'Rare',cls:'Assassin',hp:3050,speed:235,range:325,desc:'A clever octopus trickster who slips through the reef and strikes from unexpected angles.',attack:'Ink Flick',super:'Eightfold Ambush',gadget:'Ink Escape',pearl:'Deepwater Deception',color:'#a477d5',damage:285,rate:.52,reload:1.05,shots:1,spread:0,projectileSpeed:520,superType:'blink',lore:'Inkwell once kept a tiny map shop beside the tide pools. Every map held a secret route, and every route led to another harmless prank. These days, the octopus uses those tricks to keep the reef safe.'},
+{id:'punch',name:'Punch',emoji:'🦐',rarity:'Super Rare',cls:'Damage Dealer',hp:3300,speed:205,range:290,desc:'A bold little reef fighter whose signature attack is a mighty punch.',attack:'Mantis Mash',super:'Knockout Combo',gadget:'Quick Guard',pearl:'Heavy Hitter',color:'#ef9867',damage:390,rate:.58,reload:1.2,shots:1,spread:0,projectileSpeed:560,superType:'fan',lore:'Punch trained by striking bubbles drifting through the reef. One mighty hit sent a shell tumbling across the sand, and Punch decided to become the tide pool’s champion.'},
+{id:'byte',name:'BYTE',emoji:'🕹️',rarity:'Legendary',cls:'Controller',hp:3350,speed:190,range:365,desc:'A pixel-powered deep-sea arcade guardian whose digital pulses glitch across the battlefield.',attack:'Pixel Pulse',super:'Glitch Grid',gadget:'Extra Life',pearl:'Data Current',color:'#49e6d2',damage:205,rate:.67,reload:1.15,shots:2,spread:.12,projectileSpeed:500,superType:'grid',lore:'Deep beneath the old arcade pier, a forgotten game cabinet flickered back to life. BYTE emerged from its glowing screen, determined to turn the whole ocean into one enormous adventure.'},
+{id:'tangle',name:'Tangle',emoji:'🌿',rarity:'Epic',cls:'Controller',hp:3550,speed:215,range:345,desc:'A leafy sea dragon who twists kelp currents into clever battlefield traps.',attack:'Kelp Dart',super:'Seagrass Snare',gadget:'Frond Feint',pearl:'Living Current',color:'#68c98a',damage:325,rate:.58,reload:1.15,shots:2,spread:.16,projectileSpeed:485,superType:'grid',lore:'Tangle drifted through the seagrass forests where every frond hid a tiny path. After learning to guide the currents between the leaves, this clever sea dragon began turning the whole meadow into a maze.'},
+{id:'glimmer',name:'Glimmer',emoji:'🐠',rarity:'Legendary',cls:'Support',hp:3900,speed:195,range:310,desc:'A lanternfish beacon-keeper whose radiant pulses rally allies and light up the deep.',attack:'Beacon Bolt',super:'Abyssal Beacon',gadget:'Guiding Flash',pearl:'Luminous Guard',color:'#f6d66b',damage:285,rate:.72,reload:1.3,shots:1,spread:0,projectileSpeed:510,superType:'fan',lore:'Glimmer kept a tiny light burning in the deepest trench so no traveler would lose their way. When the reef needed a new guide, the lanternfish carried that beacon into every battle.'}
+];
+const fields=['id','name','emoji','rarity','cls','hp','speed','range','desc','attack','super','gadget','pearl','color','damage','rate','reload','shots','spread','projectileSpeed','superType','lore'];
+const numeric=new Set(['hp','speed','range','damage','rate','reload','shots','spread','projectileSpeed']);
+let roster=loadDraft(),selected=0;
+function loadDraft(){try{const x=JSON.parse(localStorage.getItem('tpt-character-workshop'));if(Array.isArray(x)&&x.length)return x}catch(e){}return structuredClone(starterRoster)}
+const $=id=>document.getElementById(id);
+function status(t){$('status').textContent=t}
+function drawRoster(){ $('roster').innerHTML='';roster.forEach((c,i)=>{const b=document.createElement('button');b.className=i===selected?'active':'';b.textContent=(c.emoji||'🌊')+' '+c.name;b.onclick=()=>{selected=i;fillForm();drawRoster()};$('roster').append(b)})}
+function fillForm(){const c=roster[selected];fields.forEach(k=>{const el=$(k);if(el)el.value=c[k]??''});preview()}
+function readForm(){const c={};fields.forEach(k=>{const el=$(k);if(el)c[k]=numeric.has(k)?Number(el.value):el.value.trim()});return c}
+function preview(){const c=readForm();$('previewEmoji').textContent=c.emoji||'🌊';$('previewName').textContent=c.name||'Unnamed Sea Dweller';$('previewMeta').textContent=(c.rarity||'Rarity not set')+' · '+(c.cls||'Class not set')}
+function save(){const c=readForm();if(!c.id||!c.name){status('Please add a character ID and name.');return}if(!/^[a-z0-9-]+$/.test(c.id)){status('Character ID must use lowercase letters, numbers, and hyphens.');return}if(roster.some((x,i)=>x.id===c.id&&i!==selected)){status('That character ID is already in the roster.');return}roster[selected]=c;localStorage.setItem('tpt-character-workshop',JSON.stringify(roster));drawRoster();fillForm();status(c.name+' saved in this browser.')}
+function download(data,name){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+$('editor').addEventListener('input',preview);
+$('save').onclick=save;
+$('newChar').onclick=()=>{roster.push({id:'new-sea-dweller-'+(roster.length+1),name:'New Sea Dweller',emoji:'🌊',rarity:'Rare',cls:'Controller',hp:3000,speed:200,range:300,desc:'',attack:'',super:'',gadget:'',pearl:'',color:'#48c7c5',damage:300,rate:.7,reload:1.2,shots:1,spread:0,projectileSpeed:450,superType:'',lore:''});selected=roster.length-1;drawRoster();fillForm();save();status('New character draft created. Fill in its details.')};
+$('exportOne').onclick=()=>{save();download(roster[selected],'tpt-'+roster[selected].id+'.json');status('Character JSON exported. Send that file to the project owner.')};
+$('exportAll').onclick=()=>{save();download(roster,'tpt-character-roster.json');status('Full roster exported.')};
+$('importFile').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());const list=Array.isArray(data)?data:[data];if(!list.length||list.some(c=>!c.id||!c.name)){throw new Error('JSON must contain character objects with an id and name.')}const clean=list.map(c=>Object.fromEntries(fields.filter(k=>k in c).map(k=>[k,c[k]])));if(Array.isArray(data)){roster=clean;selected=0}else{const at=roster.findIndex(c=>c.id===data.id);if(at>=0){roster[at]=clean[0];selected=at}else{roster.push(clean[0]);selected=roster.length-1}}localStorage.setItem('tpt-character-workshop',JSON.stringify(roster));drawRoster();fillForm();status('Import complete. Review the values and save/export when ready.')}catch(err){status('Import failed: '+err.message)}e.target.value=''};
+drawRoster();fillForm();
+</script>
+</body></html>
